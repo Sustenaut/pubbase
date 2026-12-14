@@ -1,0 +1,4 @@
+{
+  "category": "added",
+  "change": "pubbase 0.1: the first four items on the standard library only: paths (confined), canonical (one text for a JSON value), blocks (versioned config blocks brought to their newest shape) and errors (Refused, Outside, NotJson, each with a code), each with its contract, tests and implementation id in items.json"
+}
