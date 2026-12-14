@@ -12,5 +12,5 @@
     "pyproject.toml"
   ],
   "install": "pip install pubbase=={version}",
-  "key": "pub:sha2-256:falkiljvxntx3zrqtfx2upaahidzi72puqa4mtkhor7576ixp5iq"
+  "key": "pub:sha2-256:ojxkunul3boea4sk6lrwv6tfkyo73nrlxlmnzsj37wfnozv2flma"
 }
