@@ -1,0 +1,41 @@
+{
+  "format": 1,
+  "items": {
+    "blocks": {
+      "behaviour": "4754b654fb3fd90f17457bbc58b6fbcb45c0f731aa075ee1e59b902f0d511456",
+      "implementation": "7058937117006aa3a2e769ddc032e47316218ad6d60f45ef9a7322bbdfee1d12",
+      "tests": [
+        "items/blocks/vectors.json"
+      ],
+      "uses": []
+    },
+    "canonical": {
+      "behaviour": "ee48843cfdd47d6c77e4582e4f86db2bc0d5c69a9684155e9bc7680f1edeb58c",
+      "implementation": "c9acc9869e24ee4367d591bde07468bd5d9d240561997781ff46b3d878f37a6f",
+      "tests": [
+        "items/canonical/vectors.json"
+      ],
+      "uses": [
+        "errors"
+      ]
+    },
+    "errors": {
+      "behaviour": "dfd36a3b1242dc37c929555680d8c1bf9f5a6d3eff042b46e345b7381bcd73a8",
+      "implementation": "22d898f2d55fc9078e68321d23c6ac6b9b28646a809acc4488bac14dab0e915d",
+      "tests": [
+        "tests/features/errors.feature"
+      ],
+      "uses": []
+    },
+    "paths": {
+      "behaviour": "508279d487e5207828ef27ba6552105b5269554c1608b51009ffadd0e5d40c18",
+      "implementation": "5d7d7fa9b94493dd91253ae48261375cc5942e8a687e08d68636d6fa48743779",
+      "tests": [
+        "tests/features/paths.feature"
+      ],
+      "uses": [
+        "errors"
+      ]
+    }
+  }
+}

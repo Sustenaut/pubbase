@@ -1,0 +1,418 @@
+{
+  "item": "blocks",
+  "adapter": "Build the steps table from `steps`: each key is a version, written as text because JSON keys are text, and becomes an integer; its value is one step. A step with `replace` returns that value as it is; otherwise it copies the block without the keys in `drop`, then sets each key in `set` over it. Call upgrade on `block` with that table; compare the result with `output`, and check `block` is unchanged.",
+  "vectors": [
+    {
+      "name": "a block naming no version is version 1, brought to 3",
+      "steps": {
+        "1": {
+          "set": {
+            "version": 2,
+            "defaults": {}
+          }
+        },
+        "2": {
+          "set": {
+            "version": 3
+          },
+          "drop": [
+            "old"
+          ]
+        }
+      },
+      "block": {
+        "names": [
+          "A"
+        ],
+        "old": true
+      },
+      "output": {
+        "names": [
+          "A"
+        ],
+        "version": 3,
+        "defaults": {}
+      }
+    },
+    {
+      "name": "version 2 brought to 3",
+      "steps": {
+        "1": {
+          "set": {
+            "version": 2,
+            "defaults": {}
+          }
+        },
+        "2": {
+          "set": {
+            "version": 3
+          },
+          "drop": [
+            "old"
+          ]
+        }
+      },
+      "block": {
+        "version": 2,
+        "names": [
+          "A"
+        ],
+        "defaults": {
+          "A": "x"
+        },
+        "old": 1
+      },
+      "output": {
+        "version": 3,
+        "names": [
+          "A"
+        ],
+        "defaults": {
+          "A": "x"
+        }
+      }
+    },
+    {
+      "name": "a block at the newest version comes back as it is",
+      "steps": {
+        "1": {
+          "set": {
+            "version": 2,
+            "defaults": {}
+          }
+        },
+        "2": {
+          "set": {
+            "version": 3
+          },
+          "drop": [
+            "old"
+          ]
+        }
+      },
+      "block": {
+        "version": 3,
+        "names": []
+      },
+      "output": {
+        "version": 3,
+        "names": []
+      }
+    },
+    {
+      "name": "an unknown version comes back as it is",
+      "steps": {
+        "1": {
+          "set": {
+            "version": 2,
+            "defaults": {}
+          }
+        },
+        "2": {
+          "set": {
+            "version": 3
+          },
+          "drop": [
+            "old"
+          ]
+        }
+      },
+      "block": {
+        "version": 9,
+        "names": []
+      },
+      "output": {
+        "version": 9,
+        "names": []
+      }
+    },
+    {
+      "name": "true is not a version",
+      "steps": {
+        "1": {
+          "set": {
+            "version": 2,
+            "defaults": {}
+          }
+        },
+        "2": {
+          "set": {
+            "version": 3
+          },
+          "drop": [
+            "old"
+          ]
+        }
+      },
+      "block": {
+        "version": true,
+        "names": []
+      },
+      "output": {
+        "version": true,
+        "names": []
+      }
+    },
+    {
+      "name": "a string is not a version",
+      "steps": {
+        "1": {
+          "set": {
+            "version": 2,
+            "defaults": {}
+          }
+        },
+        "2": {
+          "set": {
+            "version": 3
+          },
+          "drop": [
+            "old"
+          ]
+        }
+      },
+      "block": {
+        "version": "1",
+        "names": []
+      },
+      "output": {
+        "version": "1",
+        "names": []
+      }
+    },
+    {
+      "name": "a float is not a version",
+      "steps": {
+        "1": {
+          "set": {
+            "version": 2,
+            "defaults": {}
+          }
+        },
+        "2": {
+          "set": {
+            "version": 3
+          },
+          "drop": [
+            "old"
+          ]
+        }
+      },
+      "block": {
+        "version": 1.0,
+        "names": []
+      },
+      "output": {
+        "version": 1.0,
+        "names": []
+      }
+    },
+    {
+      "name": "null is not a version",
+      "steps": {
+        "1": {
+          "set": {
+            "version": 2,
+            "defaults": {}
+          }
+        },
+        "2": {
+          "set": {
+            "version": 3
+          },
+          "drop": [
+            "old"
+          ]
+        }
+      },
+      "block": {
+        "version": null
+      },
+      "output": {
+        "version": null
+      }
+    },
+    {
+      "name": "what is not an object comes back as it is",
+      "steps": {
+        "1": {
+          "set": {
+            "version": 2,
+            "defaults": {}
+          }
+        },
+        "2": {
+          "set": {
+            "version": 3
+          },
+          "drop": [
+            "old"
+          ]
+        }
+      },
+      "block": [
+        "version",
+        1
+      ],
+      "output": [
+        "version",
+        1
+      ]
+    },
+    {
+      "name": "text comes back as it is",
+      "steps": {
+        "1": {
+          "set": {
+            "version": 2,
+            "defaults": {}
+          }
+        },
+        "2": {
+          "set": {
+            "version": 3
+          },
+          "drop": [
+            "old"
+          ]
+        }
+      },
+      "block": "deploy",
+      "output": "deploy"
+    },
+    {
+      "name": "a step whose output names no version stops the chain",
+      "steps": {
+        "1": {
+          "drop": [
+            "version"
+          ],
+          "set": {
+            "v1done": true
+          }
+        },
+        "2": {
+          "set": {
+            "never": true
+          }
+        }
+      },
+      "block": {
+        "version": 1
+      },
+      "output": {
+        "v1done": true
+      }
+    },
+    {
+      "name": "a step that keeps its version stops the chain",
+      "steps": {
+        "1": {
+          "set": {
+            "touched": true
+          }
+        }
+      },
+      "block": {
+        "version": 1
+      },
+      "output": {
+        "version": 1,
+        "touched": true
+      }
+    },
+    {
+      "name": "a step that lowers the version stops the chain",
+      "steps": {
+        "2": {
+          "set": {
+            "version": 1
+          }
+        },
+        "1": {
+          "set": {
+            "version": 2,
+            "again": true
+          }
+        }
+      },
+      "block": {
+        "version": 2
+      },
+      "output": {
+        "version": 1
+      }
+    },
+    {
+      "name": "a step may skip versions",
+      "steps": {
+        "1": {
+          "set": {
+            "version": 3
+          }
+        },
+        "3": {
+          "set": {
+            "version": 4
+          }
+        }
+      },
+      "block": {
+        "version": 1
+      },
+      "output": {
+        "version": 4
+      }
+    },
+    {
+      "name": "a step whose output is not an object ends the chain",
+      "steps": {
+        "1": {
+          "replace": "gone"
+        }
+      },
+      "block": {
+        "version": 1
+      },
+      "output": "gone"
+    },
+    {
+      "name": "no steps",
+      "steps": {},
+      "block": {
+        "names": [
+          "A"
+        ]
+      },
+      "output": {
+        "names": [
+          "A"
+        ]
+      }
+    },
+    {
+      "name": "an empty object is version 1",
+      "steps": {
+        "1": {
+          "set": {
+            "version": 2,
+            "defaults": {}
+          }
+        },
+        "2": {
+          "set": {
+            "version": 3
+          },
+          "drop": [
+            "old"
+          ]
+        }
+      },
+      "block": {},
+      "output": {
+        "version": 3,
+        "defaults": {}
+      }
+    }
+  ]
+}
