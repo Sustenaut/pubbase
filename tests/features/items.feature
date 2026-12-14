@@ -1,0 +1,58 @@
+Feature: Item ids
+  Each item has an implementation id, over its module and the ids of the items
+  it uses, and a behaviour id, over its contract and tests. items.json records
+  them, and the check fails when it is out of date or an item's `uses` differ
+  from its imports.
+
+  Scenario: items.json is current
+    When I check the repository's items
+    Then the result is empty
+
+  Scenario: A changed module changes its own id and the ids of the items that use it
+    Given a copy of the repository's items
+    And "src/pubbase/errors.py" changes in the copy
+    When I compare the copy's ids with the repository's
+    Then the result is "blocks: same, canonical: implementation, errors: implementation, paths: implementation"
+
+  Scenario: A changed vector changes only the behaviour id
+    Given a copy of the repository's items
+    And "items/canonical/vectors.json" changes in the copy
+    When I compare the copy's ids with the repository's
+    Then the result is "blocks: same, canonical: behaviour, errors: same, paths: same"
+
+  Scenario: A copy with a changed module is out of date
+    Given a copy of the repository's items
+    And "src/pubbase/blocks.py" changes in the copy
+    When I check the copy's items
+    Then the result includes "src/pubbase/items.json is out of date: run `python -m pubbase items --write`"
+
+  Scenario: An item whose uses differ from its imports is named
+    Given a copy of the repository's items
+    And the copy's item "canonical" uses nothing
+    When I check the copy's items
+    Then the result includes "item canonical uses nothing but its module imports ['errors']"
+
+  Scenario: The installed pubbase lists the ids it was built with
+    Given the program under test is "pubbase"
+    When I run "pubbase items --json"
+    Then the exit code is 0
+    And the JSON it prints has "format" equal to "1"
+
+  Scenario: The installed pubbase lists each item's implementation id
+    Given the program under test is "pubbase"
+    When I run "pubbase items"
+    Then the exit code is 0
+    And it prints a line matching "canonical  *"
+
+  Scenario: The command's check fails on a copy whose module changed
+    Given a copy of the repository's items
+    And "src/pubbase/paths.py" changes in the copy
+    When I run the command "items --check" on the copy
+    Then the result is "1"
+
+  Scenario: The command writes items.json, after which the check passes
+    Given a copy of the repository's items
+    And "src/pubbase/paths.py" changes in the copy
+    And the command "items --write" ran on the copy
+    When I run the command "items --check" on the copy
+    Then the result is "0"

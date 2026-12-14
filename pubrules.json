@@ -1,0 +1,8 @@
+{
+  "kind": "utility",
+  "bin": "pubbase",
+  "ci": {
+    "language": "python",
+    "release": false
+  }
+}

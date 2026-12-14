@@ -1,0 +1,64 @@
+"""Steps for vectors.feature: each item's data vectors, through Python's adapter
+for it, as the vectors' "adapter" text describes. A failing vector is named in
+the result, with what came and what it pins."""
+
+from __future__ import annotations
+
+import copy
+import json
+from collections.abc import Callable
+from pathlib import Path
+from typing import Any
+
+from pubtest.steps import phrase
+from pytest_bdd import scenarios, when
+
+from pubbase import Refused, canonical, upgrade
+
+scenarios("vectors.feature")
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def _canonical(vector: dict[str, Any]) -> str | None:
+    value = json.loads(vector["input"])  # Python's reader takes NaN and Infinity as tokens
+    try:
+        got = {"output": canonical(value)}
+    except Refused as error:
+        got = {"error": error.code}
+    wanted = {k: vector[k] for k in ("output", "error") if k in vector}
+    return None if got == wanted else f"{vector['name']}: {got}, not {wanted}"
+
+
+def _step(step: dict[str, Any]) -> Callable[[dict[str, Any]], Any]:
+    def run(block: dict[str, Any]) -> Any:
+        if "replace" in step:
+            return copy.deepcopy(step["replace"])
+        out = {k: v for k, v in block.items() if k not in step.get("drop", [])}
+        out.update(copy.deepcopy(step.get("set", {})))
+        return out
+    return run
+
+
+def _blocks(vector: dict[str, Any]) -> str | None:
+    steps = {int(version): _step(step) for version, step in vector["steps"].items()}
+    block = copy.deepcopy(vector["block"])
+    got = upgrade(block, steps)
+    if block != vector["block"]:
+        return f"{vector['name']}: the block was changed"
+    # Compared as JSON text, so 1 and 1.0, or 1 and true, are not taken as equal.
+    if json.dumps(got, sort_keys=True) != json.dumps(vector["output"], sort_keys=True):
+        return f"{vector['name']}: {got!r}, not {vector['output']!r}"
+    return None
+
+
+ADAPTERS = {"canonical": _canonical, "blocks": _blocks}
+
+
+@when(phrase('I run the vectors of "{item}"'))
+def run_vectors(pubtest_ctx, item):
+    def failures() -> list[str]:
+        vectors = json.loads((ROOT / "items" / item / "vectors.json").read_text(encoding="utf-8"))
+        assert vectors["item"] == item and vectors["vectors"], f"items/{item}/vectors.json pins nothing"
+        return [failed for vector in vectors["vectors"] if (failed := ADAPTERS[item](vector))]
+    pubtest_ctx.attempt(failures)

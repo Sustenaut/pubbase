@@ -1,0 +1,30 @@
+"""The errors pubbase raises. A tool catches them and ends in its own way
+(`pubrules: …` and so on): the base never exits, prints or logs.
+
+Item `errors`; its contract is items/errors/SPEC.md.
+"""
+
+from __future__ import annotations
+
+
+class Refused(ValueError):
+    """An input pubbase will not take. `code` names the kind, and stays the same
+    in every language; the message is for a person and may change."""
+
+    code = "refused"
+
+
+class Outside(Refused):
+    """A path that lies outside the directories it may be in."""
+
+    code = "outside"
+
+    def __init__(self, path: object, what: str, where: list[str]) -> None:
+        self.path, self.what, self.where = path, what, where
+        super().__init__(f"{what} ({path}) must be in {' or '.join(where)}")
+
+
+class NotJson(Refused):
+    """A value JSON cannot hold: NaN or an infinity, or a type JSON has no form for."""
+
+    code = "not-json"

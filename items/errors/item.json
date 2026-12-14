@@ -1,0 +1,4 @@
+{
+  "uses": [],
+  "tests": ["tests/features/errors.feature"]
+}

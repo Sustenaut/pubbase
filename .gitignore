@@ -1,0 +1,8 @@
+# Local secrets, such as the Bitwarden token ./with-secrets reads: never committed.
+.env
+# The local environment, a directory or a link (pubrel prepare links it into its worktree).
+.venv
+# The suite's coverage, and what a build leaves.
+/coverage
+*.egg-info
+__pycache__/

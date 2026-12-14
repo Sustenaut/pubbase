@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pubbase"
+version = "0.1.0"
+description = "The bottom tier of the pub* tools: small helpers on the standard library only, each with its own contract, test vectors and id."
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+authors = [{ name = "David Schryer", email = "schryer@gmail.com" }]
+# The standard library only: pubbase is tier 0, under every pub* package
+# (items.feature's scenarios and README.md say why). Never add one.
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/Sustenaut/pubbase"
+
+[project.scripts]
+pubbase = "pubbase.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+pubbase = ["items.json"]
+
+# `make functional` measures the suite, the `pubbase` processes it starts
+# included, into coverage/coverage.xml for SonarQube Cloud.
+[tool.coverage.run]
+source = ["pubbase"]
+patch = ["subprocess"]
+parallel = true
+
+[tool.coverage.xml]
+output = "coverage/coverage.xml"
