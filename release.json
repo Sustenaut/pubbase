@@ -1,0 +1,16 @@
+{
+  "name": "pubbase",
+  "package": "pkg.pubbase",
+  "tag": "PKG-PUBBAS-12-2026",
+  "corpus": "corpus",
+  "manifest": {
+    "kind": "pyproject",
+    "path": "pyproject.toml"
+  },
+  "code": [
+    "src/",
+    "pyproject.toml"
+  ],
+  "install": "pip install pubbase=={version}",
+  "key": "pub:sha2-256:falkiljvxntx3zrqtfx2upaahidzi72puqa4mtkhor7576ixp5iq"
+}
