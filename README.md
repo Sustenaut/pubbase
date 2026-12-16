@@ -31,7 +31,9 @@ except Refused as refusal:
 | `paths` | `confined(path, what, also=())`: a path from outside, resolved, only inside the working directory, the temporary directory, `RUNNER_TEMP` or `also` | [SPEC](items/paths/SPEC.md) | [scenarios](tests/features/paths.feature) |
 | `canonical` | `canonical(value)`: one text for a JSON value, keys sorted, no spaces | [SPEC](items/canonical/SPEC.md) | [vectors](items/canonical/vectors.json) |
 | `blocks` | `version_of`, `upgrade(block, steps)`, `upgraded(config, name, steps)`: a versioned config block brought to its newest shape | [SPEC](items/blocks/SPEC.md) | [vectors](items/blocks/vectors.json) |
-| `errors` | `Refused`, `Outside`, `NotJson`, each with a `code` | [SPEC](items/errors/SPEC.md) | [scenarios](tests/features/errors.feature) |
+| `files` | `json_object(path)`: the JSON object a UTF-8 file holds, or `Missing`, `NotJson`, `NotObject` | [SPEC](items/files/SPEC.md) | [scenarios](tests/features/files.feature) |
+| `env` | `env_name(name)`: the environment variable a name is exported under (upper case, `-` to `_`) | [SPEC](items/env/SPEC.md) | [vectors](items/env/vectors.json) |
+| `errors` | `Refused`, `Outside`, `NotJson`, `Missing`, `NotObject`, each with a `code` | [SPEC](items/errors/SPEC.md) | [scenarios](tests/features/errors.feature) |
 
 An item is one module. Its tests are data vectors where its behaviour is a
 function of its input, so that the same vectors can later prove an item in

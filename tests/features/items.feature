@@ -12,13 +12,13 @@ Feature: Item ids
     Given a copy of the repository's items
     And "src/pubbase/errors.py" changes in the copy
     When I compare the copy's ids with the repository's
-    Then the result is "blocks: same, canonical: implementation, errors: implementation, paths: implementation"
+    Then the result is "blocks: same, canonical: implementation, env: same, errors: implementation, files: implementation, paths: implementation"
 
   Scenario: A changed vector changes only the behaviour id
     Given a copy of the repository's items
     And "items/canonical/vectors.json" changes in the copy
     When I compare the copy's ids with the repository's
-    Then the result is "blocks: same, canonical: behaviour, errors: same, paths: same"
+    Then the result is "blocks: same, canonical: behaviour, env: same, errors: same, files: same, paths: same"
 
   Scenario: A copy with a changed module is out of date
     Given a copy of the repository's items

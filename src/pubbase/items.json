@@ -11,7 +11,7 @@
     },
     "canonical": {
       "behaviour": "ee48843cfdd47d6c77e4582e4f86db2bc0d5c69a9684155e9bc7680f1edeb58c",
-      "implementation": "c9acc9869e24ee4367d591bde07468bd5d9d240561997781ff46b3d878f37a6f",
+      "implementation": "caa05852d082df4e4d49f33a0ce9800832728b9d331fe98ba1036e5a8c3508c9",
       "tests": [
         "items/canonical/vectors.json"
       ],
@@ -19,17 +19,35 @@
         "errors"
       ]
     },
+    "env": {
+      "behaviour": "b1710d0da769745e9fa43dfe11757bc52e88972d730e79e34860ae9fa7b9a10c",
+      "implementation": "c50f7bb76f93a2b2e4702a297522fcfb4c2f0d85e570afc01674f8b7d89f1e98",
+      "tests": [
+        "items/env/vectors.json"
+      ],
+      "uses": []
+    },
     "errors": {
-      "behaviour": "dfd36a3b1242dc37c929555680d8c1bf9f5a6d3eff042b46e345b7381bcd73a8",
-      "implementation": "22d898f2d55fc9078e68321d23c6ac6b9b28646a809acc4488bac14dab0e915d",
+      "behaviour": "a4cd8f39f20077faf3a61a0ccbbfb5beea8ceefcc82b041d9c690e23913677ce",
+      "implementation": "ce77dc5fa9d518d24ddd05bbeb026f2934a2838b06ae804ba870f8e04c9ce75d",
       "tests": [
         "tests/features/errors.feature"
       ],
       "uses": []
     },
+    "files": {
+      "behaviour": "7833ba105b2684f1763bebd14bc5f8564c3cd8768ffec6eef95ec2f3adb17438",
+      "implementation": "38d8b8605897219854d392483a167808093dd0d2eed0473d59a4b0910d918558",
+      "tests": [
+        "tests/features/files.feature"
+      ],
+      "uses": [
+        "errors"
+      ]
+    },
     "paths": {
       "behaviour": "508279d487e5207828ef27ba6552105b5269554c1608b51009ffadd0e5d40c18",
-      "implementation": "5d7d7fa9b94493dd91253ae48261375cc5942e8a687e08d68636d6fa48743779",
+      "implementation": "1c2337ca16b69bfe3a4f849c2e7bbbb817e4fce1ccf409fd5622a375cc4b82cd",
       "tests": [
         "tests/features/paths.feature"
       ],

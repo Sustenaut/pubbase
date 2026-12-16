@@ -1,0 +1,51 @@
+{
+  "item": "env",
+  "adapter": "Call env_name on `input`; compare the result with `output`.",
+  "vectors": [
+    {
+      "name": "a hyphenated name",
+      "input": "github-token",
+      "output": "GITHUB_TOKEN"
+    },
+    {
+      "name": "already upper-case, with underscores",
+      "input": "already_UPPER",
+      "output": "ALREADY_UPPER"
+    },
+    {
+      "name": "several hyphens",
+      "input": "a--b-",
+      "output": "A__B_"
+    },
+    {
+      "name": "digits stay",
+      "input": "key-2",
+      "output": "KEY_2"
+    },
+    {
+      "name": "a dot stays",
+      "input": "a.b",
+      "output": "A.B"
+    },
+    {
+      "name": "a space stays",
+      "input": "a b",
+      "output": "A B"
+    },
+    {
+      "name": "the empty name",
+      "input": "",
+      "output": ""
+    },
+    {
+      "name": "full Unicode upper case lengthens",
+      "input": "straße-key",
+      "output": "STRASSE_KEY"
+    },
+    {
+      "name": "accented letters",
+      "input": "é-ü",
+      "output": "É_Ü"
+    }
+  ]
+}
