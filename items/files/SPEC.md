@@ -7,6 +7,9 @@ file, its own checks, and its own messages.
 
 - No file at `path` raises `Missing` (code `missing`). A directory in its
   place counts as no file.
+- A file that is there but cannot be read (no permission, an I/O error) is
+  not refused: the system's own error (`OSError` in Python) goes to the
+  caller as it is, since it says something about the machine, not the input.
 - The bytes are decoded as UTF-8. Bytes that are not UTF-8 raise `NotJson`
   (code `not-json`). A leading byte order mark is not skipped: the text then
   starts with U+FEFF, which is not JSON, so it raises `NotJson` too.
