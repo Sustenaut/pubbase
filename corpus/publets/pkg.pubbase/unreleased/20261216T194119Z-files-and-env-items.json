@@ -1,4 +1,0 @@
-{
-  "category": "added",
-  "change": "Two items: `files` (`json_object(path)`, the JSON object a UTF-8 file holds, refusing a missing file as `Missing`, text that is not JSON (an empty file, a byte order mark, NaN or an infinity) as `NotJson`, and any other JSON value as `NotObject`) and `env` (`env_name(name)`, the environment variable a name is exported under: upper case, `-` to `_`). The `errors` item gains `Missing` and `NotObject`, and `NotJson` also covers a text that is not JSON."
-}
