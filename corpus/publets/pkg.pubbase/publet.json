@@ -2,7 +2,7 @@
   "claims": {
     "identity": {
       "class": "archival",
-      "content": "pubbase 0.1.0 is released as v0.1.0 from commit 33466cc962c199ecf091c0da029513e30d68aae8.",
+      "content": "pubbase 0.1.1 is released as v0.1.1 from commit a4780ec862f3c921cc99eb56d161123b7f6137f3.",
       "data": {
         "columns": [
           {
@@ -27,25 +27,25 @@
         "rows": [
           [
             "pubbase",
-            "0.1.0",
+            "0.1.1",
             "",
             "",
-            "v0.1.0",
-            "33466cc962c199ecf091c0da029513e30d68aae8"
+            "v0.1.1",
+            "a4780ec862f3c921cc99eb56d161123b7f6137f3"
           ]
         ]
       },
-      "scope": "the published release v0.1.0 of pubbase",
+      "scope": "the published release v0.1.1 of pubbase",
       "sources": [
         {
           "ref": "pubbase",
-          "revision": "33466cc962c199ecf091c0da029513e30d68aae8"
+          "revision": "a4780ec862f3c921cc99eb56d161123b7f6137f3"
         }
       ]
     },
     "release": {
       "class": "archival",
-      "content": "pubbase 0.1.0 was released on 2026-12-14 from commit 33466cc962c199ecf091c0da029513e30d68aae8 with these changes.",
+      "content": "pubbase 0.1.1 was released on 2026-12-16 from commit a4780ec862f3c921cc99eb56d161123b7f6137f3 with these changes.",
       "data": {
         "columns": [
           {
@@ -58,23 +58,23 @@
         "rows": [
           [
             "added",
-            "pubbase 0.1: the first four items on the standard library only: paths (confined), canonical (one text for a JSON value), blocks (versioned config blocks brought to their newest shape) and errors (Refused, Outside, NotJson, each with a code), each with its contract, tests and implementation id in items.json"
+            "Two items: `files` (`json_object(path)`, the JSON object a UTF-8 file holds, refusing a missing file as `Missing`, text that is not JSON (an empty file, a byte order mark, NaN or an infinity) as `NotJson`, and any other JSON value as `NotObject`) and `env` (`env_name(name)`, the environment variable a name is exported under: upper case, `-` to `_`). The `errors` item gains `Missing` and `NotObject`, and `NotJson` also covers a text that is not JSON."
           ]
         ]
       },
       "depends": [
         "#identity"
       ],
-      "scope": "the published release v0.1.0 of pubbase",
+      "scope": "the published release v0.1.1 of pubbase",
       "sources": [
         {
           "ref": "pubbase",
-          "revision": "33466cc962c199ecf091c0da029513e30d68aae8"
+          "revision": "a4780ec862f3c921cc99eb56d161123b7f6137f3"
         }
       ]
     }
   },
-  "created": "2026-12-14T00:00:00Z",
+  "created": "2026-12-16T00:00:00Z",
   "sections": [
     {
       "heading": "Identity",
