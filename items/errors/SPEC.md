@@ -10,7 +10,13 @@ prefix (`pubrules: …`).
   directories it may be in. It carries the path as given, what the caller
   called it, and the places it may be, and says
   `WHAT (PATH) must be in WHERE`, the places joined with " or ".
-- `NotJson`, code `not-json`: a value JSON cannot hold.
+- `NotJson`, code `not-json`: a value JSON cannot hold, or a text that is
+  not JSON.
+- `Missing(path)`, code `missing`: a file that is not there. It carries the
+  path and says `no file PATH`.
+- `NotObject(path, found)`, code `not-object`: JSON that is not an object. It
+  carries the path and the JSON kind found (`array`, `string`, `number`,
+  `boolean` or `null`), and says `PATH holds a JSON KIND, not an object`.
 
 In Python each is a `ValueError`, so code that caught the error a tool's own
 copy raised keeps working.

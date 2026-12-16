@@ -13,7 +13,7 @@ from typing import Any
 from pubtest.steps import phrase
 from pytest_bdd import scenarios, when
 
-from pubbase import Refused, canonical, upgrade
+from pubbase import Refused, canonical, env_name, upgrade
 
 scenarios("vectors.feature")
 
@@ -52,7 +52,12 @@ def _blocks(vector: dict[str, Any]) -> str | None:
     return None
 
 
-ADAPTERS = {"canonical": _canonical, "blocks": _blocks}
+def _env(vector: dict[str, Any]) -> str | None:
+    got = env_name(vector["input"])
+    return None if got == vector["output"] else f"{vector['name']}: {got!r}, not {vector['output']!r}"
+
+
+ADAPTERS = {"canonical": _canonical, "blocks": _blocks, "env": _env}
 
 
 @when(phrase('I run the vectors of "{item}"'))

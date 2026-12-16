@@ -1,0 +1,4 @@
+{
+  "uses": [],
+  "tests": ["items/env/vectors.json"]
+}
