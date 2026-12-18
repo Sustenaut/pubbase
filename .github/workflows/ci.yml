@@ -21,17 +21,18 @@ jobs:
   # each event, each pubrules' own reusable workflow at the same commit,
   # and `passed` (ci / passed), the check a ruleset requires.
   ci:
-    uses: Sustenaut/pubrules/.github/workflows/python-ci.yml@48e48b6de75be6d528ce06d1a2b804d72cfe0e81 # v0.58.0
+    uses: Sustenaut/pubrules/.github/workflows/python-ci.yml@c65cdfde3ead4e2546c7c067ab9e576fba33e9ff # v0.64.0
     with:
       plan: |
         {
           "on": {
             "pull_request": {
-              "functional": "run",
-              "audit": "run",
-              "osv": "run",
-              "review": "run",
-              "sonar": "run"
+              "tested": "run",
+              "functional": "untested",
+              "audit": "untested",
+              "osv": "untested",
+              "review": "untested",
+              "sonar": "scan"
             },
             "merge_group": {
               "tested": "run",
@@ -47,7 +48,13 @@ jobs:
               "osv": "untested",
               "sonar": "scan"
             }
-          }
+          },
+          "nocode": [
+            "audit/**",
+            "docs/**",
+            "CHANGELOG.md",
+            "corpus/publets/*/unreleased/*.json"
+          ]
         }
       layout: "-Dsonar.sources=src -Dsonar.tests=tests"
     secrets: { SONAR_TOKEN: '${{ secrets.SONAR_TOKEN }}' }
