@@ -451,6 +451,78 @@
       }
     },
     {
+      "name": "names under if, try and with count",
+      "surface": "from typing import TYPE_CHECKING\nif TYPE_CHECKING:\n    from x import Thing\ntry:\n    import tomllib\nexcept ImportError:\n    tomllib = None\n__all__ = ['Thing', 'tomllib', 'g']\nwith open('f') as handle:\n    def g(): ...\n",
+      "output": {
+        "names": {
+          "Thing": {
+            "kind": "imported",
+            "from": "x.Thing"
+          },
+          "tomllib": {
+            "kind": "value",
+            "annotation": null
+          },
+          "g": {
+            "kind": "function",
+            "async": false,
+            "decorators": [],
+            "parameters": [],
+            "returns": null
+          }
+        }
+      }
+    },
+    {
+      "name": "each name of a tuple assignment counts",
+      "surface": "A, (B, C) = 1, (2, 3)\n",
+      "output": {
+        "names": {
+          "A": {
+            "kind": "value",
+            "annotation": null
+          },
+          "B": {
+            "kind": "value",
+            "annotation": null
+          },
+          "C": {
+            "kind": "value",
+            "annotation": null
+          }
+        }
+      }
+    },
+    {
+      "name": "a class body's if counts too",
+      "surface": "class C:\n    if True:\n        def m(self): ...\n",
+      "output": {
+        "names": {
+          "C": {
+            "kind": "class",
+            "bases": [],
+            "decorators": [],
+            "members": {
+              "m": {
+                "kind": "function",
+                "async": false,
+                "decorators": [],
+                "parameters": [
+                  {
+                    "name": "self",
+                    "kind": "positional",
+                    "annotation": null,
+                    "default": false
+                  }
+                ],
+                "returns": null
+              }
+            }
+          }
+        }
+      }
+    },
+    {
       "name": "text that is not Python",
       "surface": "def f(:\n",
       "error": "not-python"
@@ -463,6 +535,11 @@
     {
       "name": "an __all__ naming something undefined",
       "surface": "__all__ = ['missing']\n",
+      "error": "not-python"
+    },
+    {
+      "name": "an __all__ added to",
+      "surface": "__all__ = ['f']\n__all__ += ['g']\ndef f(): ...\ndef g(): ...\n",
       "error": "not-python"
     }
   ]

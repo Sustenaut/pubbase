@@ -54,11 +54,15 @@ returns `{"names": {NAME: ENTRY}}`:
 - Annotations, decorators and bases are written as Python's `ast.unparse`
   writes them. So `Optional[X]` changed to `X | None` reads as a change of
   surface, which a person can then wave through as a class 4 that isn't.
+- Names defined inside top-level `if`, `try` (with its handlers, `else` and
+  `finally`) and `with` blocks count as if written at that level, so
+  `if TYPE_CHECKING:` and `try: import tomllib` names are seen; the same holds
+  in a class body. Each name of a tuple assignment (`A, B = ...`) counts.
 - A later definition replaces an earlier one, as at run time. Docstrings,
   bodies and default values are not part of the surface: a changed default
   that changes outputs shows in the behaviour id.
-- Not Python, an `__all__` that is not written out, or one naming something
-  the module does not define: `NotPython` (code `not-python`, item `errors`).
+- Not Python, an `__all__` that is not written out (or is added to with
+  `+=`), or one naming something the module does not define: `NotPython` (code `not-python`, item `errors`).
 
 The vectors (vectors.json) pin each rule, with digests that any sha256 can
 check by hand.

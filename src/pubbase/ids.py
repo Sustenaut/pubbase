@@ -121,10 +121,39 @@ def _class(node: ast.ClassDef) -> dict[str, Any]:
             "members": members}
 
 
+def _flat(body: list[ast.stmt]) -> list[ast.stmt]:
+    """The statements, with the bodies of `if`, `try` and `with` blocks taken in
+    order as if written at the same level (`if TYPE_CHECKING:`, `try: import
+    tomllib`), so the names they define count."""
+    out: list[ast.stmt] = []
+    for node in body:
+        if isinstance(node, ast.If):
+            out += _flat(node.body) + _flat(node.orelse)
+        elif isinstance(node, (ast.Try, ast.TryStar)):
+            out += _flat(node.body)
+            for handler in node.handlers:
+                out += _flat(handler.body)
+            out += _flat(node.orelse) + _flat(node.finalbody)
+        elif isinstance(node, (ast.With, ast.AsyncWith)):
+            out += _flat(node.body)
+        else:
+            out.append(node)
+    return out
+
+
+def _targets(target: ast.expr) -> list[str]:
+    """The names an assignment target binds: `a`, and each name in `a, b = ...`."""
+    if isinstance(target, ast.Name):
+        return [target.id]
+    if isinstance(target, (ast.Tuple, ast.List)):
+        return [name for element in target.elts for name in _targets(element)]
+    return []
+
+
 def _definitions(body: list[ast.stmt]) -> dict[str, dict[str, Any]]:
     """Each name the statements define, later definitions replacing earlier ones."""
     out: dict[str, dict[str, Any]] = {}
-    for node in body:
+    for node in _flat(body):
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
             out[node.name] = _function(node)
         elif isinstance(node, ast.ClassDef):
@@ -133,15 +162,15 @@ def _definitions(body: list[ast.stmt]) -> dict[str, dict[str, Any]]:
             out[node.target.id] = {"kind": "value", "annotation": _text(node.annotation)}
         elif isinstance(node, ast.Assign):
             for target in node.targets:
-                if isinstance(target, ast.Name):
-                    out[target.id] = {"kind": "value", "annotation": None}
+                for name in _targets(target):
+                    out[name] = {"kind": "value", "annotation": None}
     return out
 
 
 def _imports(body: list[ast.stmt]) -> dict[str, dict[str, Any]]:
     """Each name the statements import, and where from."""
     out: dict[str, dict[str, Any]] = {}
-    for node in body:
+    for node in _flat(body):
         if isinstance(node, ast.ImportFrom) and node.module != "__future__":
             base = "." * node.level + (node.module or "")
             for alias in node.names:
@@ -156,7 +185,9 @@ def _imports(body: list[ast.stmt]) -> dict[str, dict[str, Any]]:
 def _exported(body: list[ast.stmt]) -> list[str] | None:
     """The names `__all__` lists, or None when the module has no `__all__`."""
     found = None
-    for node in body:
+    for node in _flat(body):
+        if isinstance(node, ast.AugAssign) and isinstance(node.target, ast.Name) and node.target.id == "__all__":
+            raise NotPython("__all__ must be a list or tuple of names written out, not added to")
         if isinstance(node, ast.Assign):
             targets = node.targets
         elif isinstance(node, ast.AnnAssign):
