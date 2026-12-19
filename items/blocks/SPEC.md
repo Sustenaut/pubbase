@@ -26,11 +26,15 @@ has no object under `name`, comes back as it is.
 
 ## The vectors' steps
 
-The vectors (vectors.json) describe each table as data, so every language
-builds the same adapter:
+vectors.json states these rules one sentence each, with ids, and its cases
+pin every one (format 1, [VECTORS.md](../VECTORS.md)). `upgrade` lists `block`
+as unchanged, so the runner checks it after every case.
+
+A steps table holds functions, so the vectors give it as data in this item's
+own encoding, `blocks.steps`, which every runner decodes the same way:
 
 - `steps` is an object whose keys are versions written as text, because JSON
-  keys are text. The adapter turns each into an integer.
+  keys are text. Each becomes an integer.
 - A step `{"replace": V}` returns `V` as it is.
 - Any other step copies the block without the keys listed in `drop`, then
   sets each key of `set` over it.

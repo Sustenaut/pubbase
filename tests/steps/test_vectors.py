@@ -1,10 +1,11 @@
-"""Steps for vectors.feature: each item's data vectors, through Python's adapter
-for it, as the vectors' "adapter" text describes. A failing vector is named in
-the result, with what came and what it pins."""
+"""Steps for vectors.feature: every item's vectors (format 1, items/VECTORS.md),
+run by one generic runner and checked for form. A failing case is named in the
+result, with what came and what it pins."""
 
 from __future__ import annotations
 
 import copy
+import importlib
 import json
 from collections.abc import Callable
 from pathlib import Path
@@ -13,24 +14,14 @@ from typing import Any
 from pubtest.steps import phrase
 from pytest_bdd import scenarios, when
 
-from pubbase import Refused, canonical, env_name, ids, upgrade
+from pubbase import Refused
 
 scenarios("vectors.feature")
 
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def _canonical(vector: dict[str, Any]) -> str | None:
-    value = json.loads(vector["input"])  # Python's reader takes NaN and Infinity as tokens
-    try:
-        got = {"output": canonical(value)}
-    except Refused as error:
-        got = {"error": error.code}
-    wanted = {k: vector[k] for k in ("output", "error") if k in vector}
-    return None if got == wanted else f"{vector['name']}: {got}, not {wanted}"
-
-
-def _step(step: dict[str, Any]) -> Callable[[dict[str, Any]], Any]:
+def _blocks_step(step: dict[str, Any]) -> Callable[[dict[str, Any]], Any]:
     def run(block: dict[str, Any]) -> Any:
         if "replace" in step:
             return copy.deepcopy(step["replace"])
@@ -40,54 +31,164 @@ def _step(step: dict[str, Any]) -> Callable[[dict[str, Any]], Any]:
     return run
 
 
-def _blocks(vector: dict[str, Any]) -> str | None:
-    steps = {int(version): _step(step) for version, step in vector["steps"].items()}
-    block = copy.deepcopy(vector["block"])
-    got = upgrade(block, steps)
-    if block != vector["block"]:
-        return f"{vector['name']}: the block was changed"
-    # Compared as JSON text, so 1 and 1.0, or 1 and true, are not taken as equal.
-    if json.dumps(got, sort_keys=True) != json.dumps(vector["output"], sort_keys=True):
-        return f"{vector['name']}: {got!r}, not {vector['output']!r}"
-    return None
+# Standard encodings first; an item's own are named ITEM.NAME and described in its SPEC.md.
+ENCODINGS: dict[str, Callable[[Any], Any]] = {
+    "utf-8": lambda text: text.encode(),
+    "json-text": json.loads,  # Python's reader takes NaN and Infinity as tokens, and big integers whole
+    "blocks.steps": lambda steps: {int(version): _blocks_step(step) for version, step in steps.items()},
+}
+
+TYPES: dict[str, Callable[[Any], bool]] = {
+    "string": lambda v: isinstance(v, str),
+    "object": lambda v: isinstance(v, dict),
+    "array": lambda v: isinstance(v, list),
+    "null": lambda v: v is None,
+    "boolean": lambda v: isinstance(v, bool),
+    "integer": lambda v: isinstance(v, int) and not isinstance(v, bool),
+    "number": lambda v: isinstance(v, (int, float)) and not isinstance(v, bool),
+}
 
 
-def _env(vector: dict[str, Any]) -> str | None:
-    got = env_name(vector["input"])
-    return None if got == vector["output"] else f"{vector['name']}: {got!r}, not {vector['output']!r}"
+def _decode(schema: dict[str, Any], value: Any) -> Any:
+    if "x-encoding" in schema:
+        return ENCODINGS[schema["x-encoding"]](value)
+    if isinstance(value, list) and "items" in schema:
+        return [_decode(schema["items"], v) for v in value]
+    if isinstance(value, dict) and isinstance(schema.get("additionalProperties"), dict):
+        return {k: _decode(schema["additionalProperties"], v) for k, v in value.items()}
+    return value
 
 
-def _ids(vector: dict[str, Any]) -> str | None:
+def _type_problems(schema: dict[str, Any], value: Any, where: str) -> list[str]:
+    wanted = schema.get("type")
+    if wanted is not None:
+        names = [wanted] if isinstance(wanted, str) else wanted
+        if not any(TYPES[name](value) for name in names):
+            return [f"{where} is not {wanted}"]
+    found = []
+    if isinstance(value, list) and "items" in schema:
+        for n, v in enumerate(value):
+            found += _type_problems(schema["items"], v, f"{where}[{n}]")
+    if isinstance(value, dict) and isinstance(schema.get("additionalProperties"), dict):
+        for k, v in value.items():
+            found += _type_problems(schema["additionalProperties"], v, f"{where}.{k}")
+    return found
+
+
+def _encodings(schema: Any) -> list[str]:
+    if not isinstance(schema, dict):
+        return []
+    found = [schema["x-encoding"]] if "x-encoding" in schema else []
+    for key in ("items", "additionalProperties"):
+        found += _encodings(schema.get(key))
+    return found
+
+
+def _text(value: Any) -> str:
+    # Compared as JSON text, so 1 and 1.0, 1 and true, or null and a missing value are not taken as equal.
+    return json.dumps(value, sort_keys=True)
+
+
+def _read(item: str) -> dict[str, Any]:
+    return json.loads((ROOT / "items" / item / "vectors.json").read_text(encoding="utf-8"))
+
+
+def form_problems(item: str, vectors: dict[str, Any]) -> list[str]:
+    """What makes an item's vectors file not well formed (items/VECTORS.md, Checks)."""
+    found: list[str] = []
+    if vectors.get("format") != 1 or vectors.get("item") != item:
+        return [f"not format 1 vectors of {item}"]
+    operations, rules, cases = vectors["operations"], vectors["rules"], vectors["cases"]
+    rule_ids = [rule["id"] for rule in rules]
+    for rule_id in rule_ids:
+        if not rule_id.startswith(f"{item}."):
+            found.append(f"rule {rule_id} does not start with {item}.")
+        if rule_ids.count(rule_id) > 1:
+            found.append(f"rule {rule_id} is listed twice")
+    for name, operation in operations.items():
+        for encoding in _encodings({"items": operation.get("result")}) + [
+            e for schema in operation["parameters"].values() for e in _encodings(schema)
+        ]:
+            if encoding not in ENCODINGS or ("." in encoding and not encoding.startswith(f"{item}.")):
+                found.append(f"operation {name}: encoding {encoding} is not standard or {item}'s own")
+    names = [case["name"] for case in cases]
+    pinned = set()
+    for case in cases:
+        where = f"case {case['name']!r}"
+        if names.count(case["name"]) > 1:
+            found.append(f"{where} is named twice")
+        operation = operations.get(case["operation"])
+        if operation is None:
+            found.append(f"{where}: operation {case['operation']} is not declared")
+            continue
+        if set(case["input"]) != set(operation["parameters"]):
+            found.append(f"{where}: input {sorted(case['input'])}, not {sorted(operation['parameters'])}")
+        for param, value in case["input"].items():
+            found += _type_problems(operation["parameters"].get(param, {}), value, f"{where}: {param}")
+        if ("output" in case) == ("error" in case):
+            found.append(f"{where}: needs one of output or error")
+        if "error" in case and case["error"] not in operation.get("errors", []):
+            found.append(f"{where}: error {case['error']} is not one {case['operation']} lists")
+        if not case["rules"]:
+            found.append(f"{where} pins no rule")
+        for rule_id in case["rules"]:
+            if rule_id not in rule_ids:
+                found.append(f"{where}: rule {rule_id} is not listed")
+            pinned.add(rule_id)
+    found += [f"rule {rule_id} is pinned by no case" for rule_id in rule_ids if rule_id not in pinned]
+    return found
+
+
+def case_failure(module: Any, operations: dict[str, Any], case: dict[str, Any]) -> str | None:
+    """Runs one case through the item's code; None when it holds."""
+    operation = operations[case["operation"]]
+    given = copy.deepcopy(case["input"])
+    arguments = {p: _decode(schema, given[p]) for p, schema in operation["parameters"].items()}
+    pins = ", ".join(case["rules"])
     try:
-        if "digest" in vector:
-            got: Any = ids.digest(vector["digest"]["tag"], [p.encode() for p in vector["digest"]["parts"]])
-        elif "files" in vector:
-            files = {path: text.encode() for path, text in vector["files"]["files"].items()}
-            got = ids.files_id(vector["files"]["tag"], files)
-        elif "implementation" in vector:
-            given = vector["implementation"]
-            got = ids.implementation_id(given["source"], given["uses"], given["third_party"])
-        elif "interface" in vector:
-            got = ids.interface_id(vector["interface"])
-        else:
-            got = ids.python_surface(vector["surface"])
+        got: dict[str, Any] = {"output": getattr(module, case["operation"])(**arguments)}
     except Refused as error:
-        return None if vector.get("error") == error.code else f"{vector['name']}: refused {error.code}"
-    if "output" not in vector:
-        return f"{vector['name']}: {got!r}, not refused {vector['error']}"
-    # Compared as JSON text, so null and a missing id, or 1 and true, are not taken as equal.
-    if json.dumps(got, sort_keys=True) != json.dumps(vector["output"], sort_keys=True):
-        return f"{vector['name']}: {got!r}, not {vector['output']!r}"
+        got = {"error": error.code}
+    for param in operation.get("unchanged", []):
+        if _text(arguments[param]) != _text(case["input"][param]):
+            return f"{case['name']} ({pins}): {param} was changed"
+    wanted = {k: case[k] for k in ("output", "error") if k in case}
+    if _text(got) != _text(wanted):
+        return f"{case['name']} ({pins}): {got!r}, not {wanted!r}"
     return None
-
-
-ADAPTERS = {"canonical": _canonical, "blocks": _blocks, "env": _env, "ids": _ids}
 
 
 @when(phrase('I run the vectors of "{item}"'))
 def run_vectors(pubtest_ctx, item):
     def failures() -> list[str]:
-        vectors = json.loads((ROOT / "items" / item / "vectors.json").read_text(encoding="utf-8"))
-        assert vectors["item"] == item and vectors["vectors"], f"items/{item}/vectors.json pins nothing"
-        return [failed for vector in vectors["vectors"] if (failed := ADAPTERS[item](vector))]
+        vectors = _read(item)
+        module = importlib.import_module(f"pubbase.{item}")
+        return [f for case in vectors["cases"] if (f := case_failure(module, vectors["operations"], case))]
     pubtest_ctx.attempt(failures)
+
+
+@when(phrase('I check the form of the vectors of "{item}"'))
+def check_form(pubtest_ctx, item):
+    pubtest_ctx.attempt(lambda: form_problems(item, _read(item)))
+
+
+@when(phrase('I check the form of the vectors of "{item}" with {change}'))
+def check_changed_form(pubtest_ctx, item, change):
+    vectors = _read(item)
+    if change == "a rule no case pins":
+        vectors["rules"].append({"id": f"{item}.unpinned", "text": "Nothing pins this."})
+    elif change == "a case pinning an unlisted rule":
+        vectors["cases"][0]["rules"].append(f"{item}.unlisted")
+    elif change == "a case of an undeclared operation":
+        vectors["cases"][0]["operation"] = "undeclared"
+    elif change == "a case missing a parameter":
+        vectors["cases"][0]["input"].popitem()
+    elif change == "a case with an unlisted error":
+        vectors["cases"][0].pop("output", None)
+        vectors["cases"][0]["error"] = "unlisted"
+    elif change == "an unknown encoding":
+        operation = next(iter(vectors["operations"].values()))
+        next(iter(operation["parameters"].values()))["x-encoding"] = "other.thing"
+    else:
+        raise AssertionError(f"no such change: {change}")
+    pubtest_ctx.attempt(lambda: form_problems(item, vectors))

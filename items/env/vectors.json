@@ -1,50 +1,136 @@
 {
+  "format": 1,
   "item": "env",
-  "adapter": "Call env_name on `input`; compare the result with `output`.",
-  "vectors": [
+  "operations": {
+    "env_name": {
+      "parameters": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "result": {
+        "type": "string"
+      }
+    }
+  },
+  "rules": [
+    {
+      "id": "env.upper-case",
+      "text": "Every character is upper-cased with the full Unicode mapping, which can lengthen the text."
+    },
+    {
+      "id": "env.hyphens",
+      "text": "Each `-` becomes `_`."
+    },
+    {
+      "id": "env.others-stay",
+      "text": "Every other character stays as it is, even one no shell can export."
+    },
+    {
+      "id": "env.empty",
+      "text": "The empty name gives the empty name."
+    }
+  ],
+  "cases": [
     {
       "name": "a hyphenated name",
-      "input": "github-token",
+      "operation": "env_name",
+      "rules": [
+        "env.upper-case",
+        "env.hyphens"
+      ],
+      "input": {
+        "name": "github-token"
+      },
       "output": "GITHUB_TOKEN"
     },
     {
       "name": "already upper-case, with underscores",
-      "input": "already_UPPER",
+      "operation": "env_name",
+      "rules": [
+        "env.upper-case",
+        "env.others-stay"
+      ],
+      "input": {
+        "name": "already_UPPER"
+      },
       "output": "ALREADY_UPPER"
     },
     {
       "name": "several hyphens",
-      "input": "a--b-",
+      "operation": "env_name",
+      "rules": [
+        "env.hyphens"
+      ],
+      "input": {
+        "name": "a--b-"
+      },
       "output": "A__B_"
     },
     {
       "name": "digits stay",
-      "input": "key-2",
+      "operation": "env_name",
+      "rules": [
+        "env.others-stay"
+      ],
+      "input": {
+        "name": "key-2"
+      },
       "output": "KEY_2"
     },
     {
       "name": "a dot stays",
-      "input": "a.b",
+      "operation": "env_name",
+      "rules": [
+        "env.others-stay"
+      ],
+      "input": {
+        "name": "a.b"
+      },
       "output": "A.B"
     },
     {
       "name": "a space stays",
-      "input": "a b",
+      "operation": "env_name",
+      "rules": [
+        "env.others-stay"
+      ],
+      "input": {
+        "name": "a b"
+      },
       "output": "A B"
     },
     {
       "name": "the empty name",
-      "input": "",
+      "operation": "env_name",
+      "rules": [
+        "env.empty"
+      ],
+      "input": {
+        "name": ""
+      },
       "output": ""
     },
     {
       "name": "full Unicode upper case lengthens",
-      "input": "straße-key",
+      "operation": "env_name",
+      "rules": [
+        "env.upper-case"
+      ],
+      "input": {
+        "name": "straße-key"
+      },
       "output": "STRASSE_KEY"
     },
     {
       "name": "accented letters",
-      "input": "é-ü",
+      "operation": "env_name",
+      "rules": [
+        "env.upper-case"
+      ],
+      "input": {
+        "name": "é-ü"
+      },
       "output": "É_Ü"
     }
   ]

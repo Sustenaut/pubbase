@@ -23,4 +23,5 @@ as text.
 - NaN, an infinity, or a value with no JSON form raises `NotJson`
   (code `not-json`, item `errors`).
 
-The vectors (vectors.json) pin each of these rules.
+vectors.json states these rules one sentence each, with ids, and its cases
+pin every one (format 1, [VECTORS.md](../VECTORS.md)).

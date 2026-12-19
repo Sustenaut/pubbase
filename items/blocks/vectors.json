@@ -1,30 +1,87 @@
 {
+  "format": 1,
   "item": "blocks",
-  "adapter": "Build the steps table from `steps`: each key is a version, written as text because JSON keys are text, and becomes an integer; its value is one step. A step with `replace` returns that value as it is; otherwise it copies the block without the keys in `drop`, then sets each key in `set` over it. Call upgrade on `block` with that table; compare the result with `output`, and check `block` is unchanged.",
-  "vectors": [
-    {
-      "name": "a block naming no version is version 1, brought to 3",
-      "steps": {
-        "1": {
-          "set": {
-            "version": 2,
-            "defaults": {}
-          }
-        },
-        "2": {
-          "set": {
-            "version": 3
-          },
-          "drop": [
-            "old"
-          ]
+  "operations": {
+    "upgrade": {
+      "parameters": {
+        "block": {},
+        "steps": {
+          "type": "object",
+          "x-encoding": "blocks.steps"
         }
       },
-      "block": {
-        "names": [
-          "A"
-        ],
-        "old": true
+      "result": {},
+      "unchanged": [
+        "block"
+      ]
+    }
+  },
+  "rules": [
+    {
+      "id": "blocks.no-version-is-1",
+      "text": "A block naming no version is version 1."
+    },
+    {
+      "id": "blocks.steps-in-turn",
+      "text": "Steps run in turn, each from the version the block is at, until no step is left for its version."
+    },
+    {
+      "id": "blocks.no-step-stops",
+      "text": "A block whose version has no step comes back as it is."
+    },
+    {
+      "id": "blocks.integer-versions",
+      "text": "A version that is not an integer (true, false, text, a float, null) stops the chain."
+    },
+    {
+      "id": "blocks.not-an-object",
+      "text": "A block that is not an object comes back as it is."
+    },
+    {
+      "id": "blocks.steps-must-advance",
+      "text": "A step whose output's version is not an integer above the one it took ends the chain, so a faulty step cannot loop."
+    },
+    {
+      "id": "blocks.step-output-object",
+      "text": "A step whose output is not an object ends the chain, with the block as it was before that step."
+    },
+    {
+      "id": "blocks.block-unchanged",
+      "text": "The block given is never changed; steps run on a copy."
+    }
+  ],
+  "cases": [
+    {
+      "name": "a block naming no version is version 1, brought to 3",
+      "operation": "upgrade",
+      "rules": [
+        "blocks.no-version-is-1",
+        "blocks.steps-in-turn",
+        "blocks.block-unchanged"
+      ],
+      "input": {
+        "block": {
+          "names": [
+            "A"
+          ],
+          "old": true
+        },
+        "steps": {
+          "1": {
+            "set": {
+              "version": 2,
+              "defaults": {}
+            }
+          },
+          "2": {
+            "set": {
+              "version": 3
+            },
+            "drop": [
+              "old"
+            ]
+          }
+        }
       },
       "output": {
         "names": [
@@ -36,31 +93,38 @@
     },
     {
       "name": "version 2 brought to 3",
-      "steps": {
-        "1": {
-          "set": {
-            "version": 2,
-            "defaults": {}
-          }
-        },
-        "2": {
-          "set": {
-            "version": 3
+      "operation": "upgrade",
+      "rules": [
+        "blocks.steps-in-turn",
+        "blocks.block-unchanged"
+      ],
+      "input": {
+        "block": {
+          "version": 2,
+          "names": [
+            "A"
+          ],
+          "defaults": {
+            "A": "x"
           },
-          "drop": [
-            "old"
-          ]
-        }
-      },
-      "block": {
-        "version": 2,
-        "names": [
-          "A"
-        ],
-        "defaults": {
-          "A": "x"
+          "old": 1
         },
-        "old": 1
+        "steps": {
+          "1": {
+            "set": {
+              "version": 2,
+              "defaults": {}
+            }
+          },
+          "2": {
+            "set": {
+              "version": 3
+            },
+            "drop": [
+              "old"
+            ]
+          }
+        }
       },
       "output": {
         "version": 3,
@@ -74,25 +138,31 @@
     },
     {
       "name": "a block at the newest version comes back as it is",
-      "steps": {
-        "1": {
-          "set": {
-            "version": 2,
-            "defaults": {}
-          }
+      "operation": "upgrade",
+      "rules": [
+        "blocks.no-step-stops"
+      ],
+      "input": {
+        "block": {
+          "version": 3,
+          "names": []
         },
-        "2": {
-          "set": {
-            "version": 3
+        "steps": {
+          "1": {
+            "set": {
+              "version": 2,
+              "defaults": {}
+            }
           },
-          "drop": [
-            "old"
-          ]
+          "2": {
+            "set": {
+              "version": 3
+            },
+            "drop": [
+              "old"
+            ]
+          }
         }
-      },
-      "block": {
-        "version": 3,
-        "names": []
       },
       "output": {
         "version": 3,
@@ -101,25 +171,31 @@
     },
     {
       "name": "an unknown version comes back as it is",
-      "steps": {
-        "1": {
-          "set": {
-            "version": 2,
-            "defaults": {}
-          }
+      "operation": "upgrade",
+      "rules": [
+        "blocks.no-step-stops"
+      ],
+      "input": {
+        "block": {
+          "version": 9,
+          "names": []
         },
-        "2": {
-          "set": {
-            "version": 3
+        "steps": {
+          "1": {
+            "set": {
+              "version": 2,
+              "defaults": {}
+            }
           },
-          "drop": [
-            "old"
-          ]
+          "2": {
+            "set": {
+              "version": 3
+            },
+            "drop": [
+              "old"
+            ]
+          }
         }
-      },
-      "block": {
-        "version": 9,
-        "names": []
       },
       "output": {
         "version": 9,
@@ -128,25 +204,31 @@
     },
     {
       "name": "true is not a version",
-      "steps": {
-        "1": {
-          "set": {
-            "version": 2,
-            "defaults": {}
-          }
+      "operation": "upgrade",
+      "rules": [
+        "blocks.integer-versions"
+      ],
+      "input": {
+        "block": {
+          "version": true,
+          "names": []
         },
-        "2": {
-          "set": {
-            "version": 3
+        "steps": {
+          "1": {
+            "set": {
+              "version": 2,
+              "defaults": {}
+            }
           },
-          "drop": [
-            "old"
-          ]
+          "2": {
+            "set": {
+              "version": 3
+            },
+            "drop": [
+              "old"
+            ]
+          }
         }
-      },
-      "block": {
-        "version": true,
-        "names": []
       },
       "output": {
         "version": true,
@@ -155,25 +237,31 @@
     },
     {
       "name": "a string is not a version",
-      "steps": {
-        "1": {
-          "set": {
-            "version": 2,
-            "defaults": {}
-          }
+      "operation": "upgrade",
+      "rules": [
+        "blocks.integer-versions"
+      ],
+      "input": {
+        "block": {
+          "version": "1",
+          "names": []
         },
-        "2": {
-          "set": {
-            "version": 3
+        "steps": {
+          "1": {
+            "set": {
+              "version": 2,
+              "defaults": {}
+            }
           },
-          "drop": [
-            "old"
-          ]
+          "2": {
+            "set": {
+              "version": 3
+            },
+            "drop": [
+              "old"
+            ]
+          }
         }
-      },
-      "block": {
-        "version": "1",
-        "names": []
       },
       "output": {
         "version": "1",
@@ -182,25 +270,31 @@
     },
     {
       "name": "a float is not a version",
-      "steps": {
-        "1": {
-          "set": {
-            "version": 2,
-            "defaults": {}
-          }
+      "operation": "upgrade",
+      "rules": [
+        "blocks.integer-versions"
+      ],
+      "input": {
+        "block": {
+          "version": 1.0,
+          "names": []
         },
-        "2": {
-          "set": {
-            "version": 3
+        "steps": {
+          "1": {
+            "set": {
+              "version": 2,
+              "defaults": {}
+            }
           },
-          "drop": [
-            "old"
-          ]
+          "2": {
+            "set": {
+              "version": 3
+            },
+            "drop": [
+              "old"
+            ]
+          }
         }
-      },
-      "block": {
-        "version": 1.0,
-        "names": []
       },
       "output": {
         "version": 1.0,
@@ -209,24 +303,30 @@
     },
     {
       "name": "null is not a version",
-      "steps": {
-        "1": {
-          "set": {
-            "version": 2,
-            "defaults": {}
-          }
+      "operation": "upgrade",
+      "rules": [
+        "blocks.integer-versions"
+      ],
+      "input": {
+        "block": {
+          "version": null
         },
-        "2": {
-          "set": {
-            "version": 3
+        "steps": {
+          "1": {
+            "set": {
+              "version": 2,
+              "defaults": {}
+            }
           },
-          "drop": [
-            "old"
-          ]
+          "2": {
+            "set": {
+              "version": 3
+            },
+            "drop": [
+              "old"
+            ]
+          }
         }
-      },
-      "block": {
-        "version": null
       },
       "output": {
         "version": null
@@ -234,26 +334,32 @@
     },
     {
       "name": "what is not an object comes back as it is",
-      "steps": {
-        "1": {
-          "set": {
-            "version": 2,
-            "defaults": {}
-          }
-        },
-        "2": {
-          "set": {
-            "version": 3
+      "operation": "upgrade",
+      "rules": [
+        "blocks.not-an-object"
+      ],
+      "input": {
+        "block": [
+          "version",
+          1
+        ],
+        "steps": {
+          "1": {
+            "set": {
+              "version": 2,
+              "defaults": {}
+            }
           },
-          "drop": [
-            "old"
-          ]
+          "2": {
+            "set": {
+              "version": 3
+            },
+            "drop": [
+              "old"
+            ]
+          }
         }
       },
-      "block": [
-        "version",
-        1
-      ],
       "output": [
         "version",
         1
@@ -261,44 +367,57 @@
     },
     {
       "name": "text comes back as it is",
-      "steps": {
-        "1": {
-          "set": {
-            "version": 2,
-            "defaults": {}
-          }
-        },
-        "2": {
-          "set": {
-            "version": 3
+      "operation": "upgrade",
+      "rules": [
+        "blocks.not-an-object"
+      ],
+      "input": {
+        "block": "deploy",
+        "steps": {
+          "1": {
+            "set": {
+              "version": 2,
+              "defaults": {}
+            }
           },
-          "drop": [
-            "old"
-          ]
+          "2": {
+            "set": {
+              "version": 3
+            },
+            "drop": [
+              "old"
+            ]
+          }
         }
       },
-      "block": "deploy",
       "output": "deploy"
     },
     {
       "name": "a step whose output names no version stops the chain",
-      "steps": {
-        "1": {
-          "drop": [
-            "version"
-          ],
-          "set": {
-            "v1done": true
-          }
+      "operation": "upgrade",
+      "rules": [
+        "blocks.steps-must-advance",
+        "blocks.no-version-is-1"
+      ],
+      "input": {
+        "block": {
+          "version": 1
         },
-        "2": {
-          "set": {
-            "never": true
+        "steps": {
+          "1": {
+            "drop": [
+              "version"
+            ],
+            "set": {
+              "v1done": true
+            }
+          },
+          "2": {
+            "set": {
+              "never": true
+            }
           }
         }
-      },
-      "block": {
-        "version": 1
       },
       "output": {
         "v1done": true
@@ -306,15 +425,21 @@
     },
     {
       "name": "a step that keeps its version stops the chain",
-      "steps": {
-        "1": {
-          "set": {
-            "touched": true
+      "operation": "upgrade",
+      "rules": [
+        "blocks.steps-must-advance"
+      ],
+      "input": {
+        "block": {
+          "version": 1
+        },
+        "steps": {
+          "1": {
+            "set": {
+              "touched": true
+            }
           }
         }
-      },
-      "block": {
-        "version": 1
       },
       "output": {
         "version": 1,
@@ -323,21 +448,27 @@
     },
     {
       "name": "a step that lowers the version stops the chain",
-      "steps": {
-        "2": {
-          "set": {
-            "version": 1
-          }
+      "operation": "upgrade",
+      "rules": [
+        "blocks.steps-must-advance"
+      ],
+      "input": {
+        "block": {
+          "version": 2
         },
-        "1": {
-          "set": {
-            "version": 2,
-            "again": true
+        "steps": {
+          "2": {
+            "set": {
+              "version": 1
+            }
+          },
+          "1": {
+            "set": {
+              "version": 2,
+              "again": true
+            }
           }
         }
-      },
-      "block": {
-        "version": 2
       },
       "output": {
         "version": 1
@@ -345,20 +476,27 @@
     },
     {
       "name": "a step may skip versions",
-      "steps": {
-        "1": {
-          "set": {
-            "version": 3
-          }
+      "operation": "upgrade",
+      "rules": [
+        "blocks.steps-in-turn",
+        "blocks.block-unchanged"
+      ],
+      "input": {
+        "block": {
+          "version": 1
         },
-        "3": {
-          "set": {
-            "version": 4
+        "steps": {
+          "1": {
+            "set": {
+              "version": 3
+            }
+          },
+          "3": {
+            "set": {
+              "version": 4
+            }
           }
         }
-      },
-      "block": {
-        "version": 1
       },
       "output": {
         "version": 4
@@ -366,23 +504,35 @@
     },
     {
       "name": "a step whose output is not an object ends the chain",
-      "steps": {
-        "1": {
-          "replace": "gone"
+      "operation": "upgrade",
+      "rules": [
+        "blocks.step-output-object"
+      ],
+      "input": {
+        "block": {
+          "version": 1
+        },
+        "steps": {
+          "1": {
+            "replace": "gone"
+          }
         }
-      },
-      "block": {
-        "version": 1
       },
       "output": "gone"
     },
     {
       "name": "no steps",
-      "steps": {},
-      "block": {
-        "names": [
-          "A"
-        ]
+      "operation": "upgrade",
+      "rules": [
+        "blocks.no-step-stops"
+      ],
+      "input": {
+        "block": {
+          "names": [
+            "A"
+          ]
+        },
+        "steps": {}
       },
       "output": {
         "names": [
@@ -392,23 +542,29 @@
     },
     {
       "name": "an empty object is version 1",
-      "steps": {
-        "1": {
-          "set": {
-            "version": 2,
-            "defaults": {}
-          }
-        },
-        "2": {
-          "set": {
-            "version": 3
+      "operation": "upgrade",
+      "rules": [
+        "blocks.no-version-is-1"
+      ],
+      "input": {
+        "block": {},
+        "steps": {
+          "1": {
+            "set": {
+              "version": 2,
+              "defaults": {}
+            }
           },
-          "drop": [
-            "old"
-          ]
+          "2": {
+            "set": {
+              "version": 3
+            },
+            "drop": [
+              "old"
+            ]
+          }
         }
       },
-      "block": {},
       "output": {
         "version": 3,
         "defaults": {}

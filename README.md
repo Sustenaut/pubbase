@@ -40,6 +40,12 @@ An item is one module. Its tests are data vectors where its behaviour is a
 function of its input, so that the same vectors can later prove an item in
 another language behaves the same, and scenarios where it touches the system.
 
+Vectors keep three things apart ([format 1](items/VECTORS.md)): the
+operations an item offers (parameters and result as JSON Schema), its rules
+(one sentence each, with a stable id), and the cases that pin every rule.
+One generic runner runs every item's cases, and a check refuses a file with a
+rule no case pins or a case of an undeclared operation.
+
 ## Item ids
 
 Each item has five ids and a tier, recorded in `src/pubbase/items.json`

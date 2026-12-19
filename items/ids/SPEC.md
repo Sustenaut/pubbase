@@ -64,5 +64,5 @@ returns `{"names": {NAME: ENTRY}}`:
 - Not Python, an `__all__` that is not written out (or is added to with
   `+=`), or one naming something the module does not define: `NotPython` (code `not-python`, item `errors`).
 
-The vectors (vectors.json) pin each rule, with digests that any sha256 can
-check by hand.
+vectors.json states these rules one sentence each, with ids, and its cases
+pin every one (format 1, [VECTORS.md](../VECTORS.md)), with digests that any sha256 can check by hand.
