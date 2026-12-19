@@ -86,6 +86,57 @@
       "errors": [
         "not-python"
       ]
+    },
+    "source_id": {
+      "parameters": {
+        "files": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "x-encoding": "utf-8"
+          }
+        }
+      },
+      "result": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "behaviour_id": {
+      "parameters": {
+        "tests": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "x-encoding": "utf-8"
+          }
+        }
+      },
+      "result": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "contract_id": {
+      "parameters": {
+        "spec": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "x-encoding": "utf-8"
+        }
+      },
+      "result": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
     }
   },
   "rules": [
@@ -164,6 +215,18 @@
     {
       "id": "ids.not-python",
       "text": "Text that is not Python, an __all__ not written out or added to, or naming something undefined, is refused with `not-python`."
+    },
+    {
+      "id": "ids.source-tag",
+      "text": "source_id is files_id with tag `item-source/2`."
+    },
+    {
+      "id": "ids.behaviour-tag",
+      "text": "behaviour_id is files_id with tag `item-behaviour/2`."
+    },
+    {
+      "id": "ids.contract-tag",
+      "text": "contract_id is digest with tag `item-contract/2` over the SPEC's bytes as one part, or no id (null) without a SPEC."
     }
   ],
   "cases": [
@@ -861,6 +924,54 @@
         "text": "__all__ = ['f']\n__all__ += ['g']\ndef f(): ...\ndef g(): ...\n"
       },
       "error": "not-python"
+    },
+    {
+      "name": "source files are hashed under item-source/2",
+      "operation": "source_id",
+      "rules": [
+        "ids.source-tag"
+      ],
+      "input": {
+        "files": {
+          "a.py": "x = 1\n"
+        }
+      },
+      "output": "c55aa6e80298093467c9a95d686250c342874c310dd073b2d0ade8b6239f3008"
+    },
+    {
+      "name": "tests are hashed under item-behaviour/2",
+      "operation": "behaviour_id",
+      "rules": [
+        "ids.behaviour-tag"
+      ],
+      "input": {
+        "tests": {
+          "items/a/vectors.json": "{}\n"
+        }
+      },
+      "output": "c9a0621b5d3d0bfd6e41816a4799b8023d9a392e54769e1599fc4a8817bc23a2"
+    },
+    {
+      "name": "a SPEC is hashed under item-contract/2",
+      "operation": "contract_id",
+      "rules": [
+        "ids.contract-tag"
+      ],
+      "input": {
+        "spec": "# a\n"
+      },
+      "output": "8aa3b3a10c03216e1dbe48223831500b00938e61c50431b41d54de3654e8caea"
+    },
+    {
+      "name": "no SPEC has no contract id",
+      "operation": "contract_id",
+      "rules": [
+        "ids.contract-tag"
+      ],
+      "input": {
+        "spec": null
+      },
+      "output": null
     }
   ]
 }

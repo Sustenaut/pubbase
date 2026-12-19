@@ -38,4 +38,5 @@ Feature: Each item's vectors hold
       | a case of an undeclared operation | case 'a hyphenated name': operation undeclared is not declared |
       | a case missing a parameter        | case 'a hyphenated name': input [], not ['name'] |
       | a case with an unlisted error     | case 'a hyphenated name': error unlisted is not one env_name lists |
+      | an output of the wrong type       | case 'a hyphenated name': output is not string |
       | an unknown encoding               | operation env_name: encoding other.thing is not standard or env's own |

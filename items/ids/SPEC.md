@@ -16,6 +16,8 @@ plan's project files.
 - `files_id(tag, files)`: for each file in path order, its path (UTF-8) and its
   bytes as read, as parts. No files: no id (`None`/null).
 - `source_id(files)`: the item's own source files (tag `item-source/2`).
+  This and the next two are operations in the vectors, so the tag each fixes
+  is pinned: the tags are the fleet-wide contract.
 - `behaviour_id(tests)`: its vectors and scenario files (tag
   `item-behaviour/2`). A change here is an output change.
 - `contract_id(spec)`: its SPEC.md (tag `item-contract/2`), or no id when it

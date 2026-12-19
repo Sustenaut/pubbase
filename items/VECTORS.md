@@ -26,7 +26,12 @@ Each key is an operation the item offers, named as the item's code names it.
 - `errors`: the error codes (item `errors`) the operation may refuse with.
   None listed: it never refuses.
 - `unchanged`: parameters the operation must never change. The runner checks
-  each after every case.
+  each after every case, so they are parameters without an encoding.
+
+A runner honours this subset of JSON Schema: `type` (one name or a list),
+`items`, `additionalProperties` and `x-encoding`. An empty schema means any
+JSON value. Other keywords, such as `pattern`, document the value and are not
+checked yet. Inputs and outputs are checked against their schemas.
 
 A parameter whose value JSON cannot hold directly names its encoding with
 `x-encoding`, at any depth of its schema (under `items` or
@@ -37,8 +42,11 @@ A parameter whose value JSON cannot hold directly names its encoding with
 | `utf-8` | text | its UTF-8 bytes |
 | `json-text` | JSON text, with `NaN`, `Infinity` and `-Infinity` as tokens | the value; integers of any size stay integers, other numbers are doubles |
 
-An item may define its own encoding, named `ITEM.NAME` and described in its
-SPEC.md (`blocks.steps`).
+A `null` value is passed as null, not decoded. An item may define its own
+encoding, named `ITEM.NAME` and described in its SPEC.md (`blocks.steps`).
+Every runner in every language must implement each one, so keep them few:
+an item defines one only when its operation takes something JSON cannot be
+decoded into by the standard ones, such as a function.
 
 ## Rules: the contract, one sentence each
 

@@ -50,6 +50,8 @@ TYPES: dict[str, Callable[[Any], bool]] = {
 
 
 def _decode(schema: dict[str, Any], value: Any) -> Any:
+    if value is None:
+        return None
     if "x-encoding" in schema:
         return ENCODINGS[schema["x-encoding"]](value)
     if isinstance(value, list) and "items" in schema:
@@ -127,6 +129,8 @@ def form_problems(item: str, vectors: dict[str, Any]) -> list[str]:
             found += _type_problems(operation["parameters"].get(param, {}), value, f"{where}: {param}")
         if ("output" in case) == ("error" in case):
             found.append(f"{where}: needs one of output or error")
+        if "output" in case:
+            found += _type_problems(operation["result"], case["output"], f"{where}: output")
         if "error" in case and case["error"] not in operation.get("errors", []):
             found.append(f"{where}: error {case['error']} is not one {case['operation']} lists")
         if not case["rules"]:
@@ -186,6 +190,8 @@ def check_changed_form(pubtest_ctx, item, change):
     elif change == "a case with an unlisted error":
         vectors["cases"][0].pop("output", None)
         vectors["cases"][0]["error"] = "unlisted"
+    elif change == "an output of the wrong type":
+        vectors["cases"][0]["output"] = 1
     elif change == "an unknown encoding":
         operation = next(iter(vectors["operations"].values()))
         next(iter(operation["parameters"].values()))["x-encoding"] = "other.thing"
