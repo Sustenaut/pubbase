@@ -12,4 +12,5 @@ name it.
   item's behaviour id.
 - The empty name gives the empty name.
 
-The vectors (vectors.json) pin each of these rules.
+vectors.json states these rules one sentence each, with ids, and its cases
+pin every one (format 1, [VECTORS.md](../VECTORS.md)).

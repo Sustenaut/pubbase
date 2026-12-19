@@ -1,0 +1,977 @@
+{
+  "format": 1,
+  "item": "ids",
+  "operations": {
+    "digest": {
+      "parameters": {
+        "tag": {
+          "type": "string"
+        },
+        "parts": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "x-encoding": "utf-8"
+          }
+        }
+      },
+      "result": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      }
+    },
+    "files_id": {
+      "parameters": {
+        "tag": {
+          "type": "string"
+        },
+        "files": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "x-encoding": "utf-8"
+          }
+        }
+      },
+      "result": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "implementation_id": {
+      "parameters": {
+        "source": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "uses": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        },
+        "third_party": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "result": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      }
+    },
+    "interface_id": {
+      "parameters": {
+        "surface": {}
+      },
+      "result": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      }
+    },
+    "python_surface": {
+      "parameters": {
+        "text": {
+          "type": "string"
+        }
+      },
+      "result": {
+        "type": "object"
+      },
+      "errors": [
+        "not-python"
+      ]
+    },
+    "source_id": {
+      "parameters": {
+        "files": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "x-encoding": "utf-8"
+          }
+        }
+      },
+      "result": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "behaviour_id": {
+      "parameters": {
+        "tests": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "x-encoding": "utf-8"
+          }
+        }
+      },
+      "result": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "contract_id": {
+      "parameters": {
+        "spec": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "x-encoding": "utf-8"
+        }
+      },
+      "result": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    }
+  },
+  "rules": [
+    {
+      "id": "ids.length-prefixed",
+      "text": "digest hashes the tag and then each part, each preceded by its length as 8 bytes big-endian, so part boundaries hold."
+    },
+    {
+      "id": "ids.utf-8",
+      "text": "Text, the tag included, is hashed as its UTF-8 bytes."
+    },
+    {
+      "id": "ids.files-in-path-order",
+      "text": "files_id takes each file's path and bytes as parts, in path order, whatever order they come in."
+    },
+    {
+      "id": "ids.no-files-no-id",
+      "text": "No files give no id (null)."
+    },
+    {
+      "id": "ids.implementation-parts",
+      "text": "implementation_id's parts are the source id, `uses`, the count and each used item's name and implementation id in name order."
+    },
+    {
+      "id": "ids.third-party",
+      "text": "Then `third-party`, the count and each package's name and locked version in name order, so a version move changes the id."
+    },
+    {
+      "id": "ids.uses-not-third-party",
+      "text": "A name counted under uses is never the same as one under third-party."
+    },
+    {
+      "id": "ids.interface-canonical",
+      "text": "interface_id hashes one part: the surface's text by item canonical."
+    },
+    {
+      "id": "ids.surface-public-names",
+      "text": "Without __all__, a surface's names are those defined at the top level not starting with `_`; imports do not count."
+    },
+    {
+      "id": "ids.surface-all",
+      "text": "__all__ written out chooses the names; an imported one listed there records where it is from, relative dots kept."
+    },
+    {
+      "id": "ids.surface-functions",
+      "text": "A function records async, decorators, parameters and returns."
+    },
+    {
+      "id": "ids.surface-parameters",
+      "text": "Each parameter records its name, kind, annotation and whether it has a default."
+    },
+    {
+      "id": "ids.surface-no-bodies",
+      "text": "Docstrings, bodies and default values are not part of the surface."
+    },
+    {
+      "id": "ids.surface-classes",
+      "text": "A class records bases (metaclass= included), decorators, and members: public, dunder and nested classes."
+    },
+    {
+      "id": "ids.surface-values",
+      "text": "A value records its annotation, or null."
+    },
+    {
+      "id": "ids.surface-later-wins",
+      "text": "A later definition replaces an earlier one."
+    },
+    {
+      "id": "ids.surface-blocks",
+      "text": "Names under top-level if, try and with count as if written at that level, in a class body too."
+    },
+    {
+      "id": "ids.surface-tuples",
+      "text": "Each name of a tuple assignment counts."
+    },
+    {
+      "id": "ids.not-python",
+      "text": "Text that is not Python, an __all__ not written out or added to, or naming something undefined, is refused with `not-python`."
+    },
+    {
+      "id": "ids.source-tag",
+      "text": "source_id is files_id with tag `item-source/2`."
+    },
+    {
+      "id": "ids.behaviour-tag",
+      "text": "behaviour_id is files_id with tag `item-behaviour/2`."
+    },
+    {
+      "id": "ids.contract-tag",
+      "text": "contract_id is digest with tag `item-contract/2` over the SPEC's bytes as one part, or no id (null) without a SPEC."
+    }
+  ],
+  "cases": [
+    {
+      "name": "a tag and no parts",
+      "operation": "digest",
+      "rules": [
+        "ids.length-prefixed"
+      ],
+      "input": {
+        "tag": "item-source/2",
+        "parts": []
+      },
+      "output": "d132efd88bb431723b4f028ad5b0265785413b8b49b25506ef6f5916baa90201"
+    },
+    {
+      "name": "one empty part is not the same as no parts",
+      "operation": "digest",
+      "rules": [
+        "ids.length-prefixed"
+      ],
+      "input": {
+        "tag": "item-source/2",
+        "parts": [
+          ""
+        ]
+      },
+      "output": "2feeede55eb1d619da2bed9247ed47a70f7784ae12888fc1096439cef4f8acb9"
+    },
+    {
+      "name": "parts keep their boundaries: ab|c",
+      "operation": "digest",
+      "rules": [
+        "ids.length-prefixed"
+      ],
+      "input": {
+        "tag": "item-source/2",
+        "parts": [
+          "ab",
+          "c"
+        ]
+      },
+      "output": "4c466aea4884532d85a5a239814f1b8a0d1a36b940e7ae8f60fbd9e5500b1cd5"
+    },
+    {
+      "name": "parts keep their boundaries: a|bc",
+      "operation": "digest",
+      "rules": [
+        "ids.length-prefixed"
+      ],
+      "input": {
+        "tag": "item-source/2",
+        "parts": [
+          "a",
+          "bc"
+        ]
+      },
+      "output": "21c307ed406d15ec08a42670fd059dcb9bb5c64051a2ceb9882281734065a61d"
+    },
+    {
+      "name": "text is hashed as UTF-8",
+      "operation": "digest",
+      "rules": [
+        "ids.utf-8"
+      ],
+      "input": {
+        "tag": "item-contract/2",
+        "parts": [
+          "é 日本"
+        ]
+      },
+      "output": "7f1fd5f545b57f658acf4a70739cd8d481a425337eb8beaa5e6228098c6b28d0"
+    },
+    {
+      "name": "files are taken in path order, not as given",
+      "operation": "files_id",
+      "rules": [
+        "ids.files-in-path-order"
+      ],
+      "input": {
+        "tag": "item-behaviour/2",
+        "files": {
+          "b.json": "2",
+          "a.json": "1"
+        }
+      },
+      "output": "a20505d9fa43d8fa491998550fa2dbfe2ac8e218b4c2ffa845cba14db0ce3416"
+    },
+    {
+      "name": "the same files given in the other order",
+      "operation": "files_id",
+      "rules": [
+        "ids.files-in-path-order"
+      ],
+      "input": {
+        "tag": "item-behaviour/2",
+        "files": {
+          "a.json": "1",
+          "b.json": "2"
+        }
+      },
+      "output": "a20505d9fa43d8fa491998550fa2dbfe2ac8e218b4c2ffa845cba14db0ce3416"
+    },
+    {
+      "name": "no files have no id",
+      "operation": "files_id",
+      "rules": [
+        "ids.no-files-no-id"
+      ],
+      "input": {
+        "tag": "item-behaviour/2",
+        "files": {}
+      },
+      "output": null
+    },
+    {
+      "name": "an item that uses nothing",
+      "operation": "implementation_id",
+      "rules": [
+        "ids.implementation-parts"
+      ],
+      "input": {
+        "source": "1e00e2d1ad3831d961dcf249c23bf3d2ef53ed3887a295b05a87a335c5a77309",
+        "uses": {},
+        "third_party": {}
+      },
+      "output": "de25bac9812c3c009b573ecf9156f27f15ed9d2b1f079e98fa3bbcfd4f571e45"
+    },
+    {
+      "name": "uses are taken in name order",
+      "operation": "implementation_id",
+      "rules": [
+        "ids.implementation-parts"
+      ],
+      "input": {
+        "source": "1e00e2d1ad3831d961dcf249c23bf3d2ef53ed3887a295b05a87a335c5a77309",
+        "uses": {
+          "b": "2222222222222222222222222222222222222222222222222222222222222222",
+          "a": "1111111111111111111111111111111111111111111111111111111111111111"
+        },
+        "third_party": {}
+      },
+      "output": "dc780fc73f7493f62d208459c252cbef6a6e80fd5f35f184819b3533243156bb"
+    },
+    {
+      "name": "a third-party package and its locked version",
+      "operation": "implementation_id",
+      "rules": [
+        "ids.third-party"
+      ],
+      "input": {
+        "source": "1e00e2d1ad3831d961dcf249c23bf3d2ef53ed3887a295b05a87a335c5a77309",
+        "uses": {},
+        "third_party": {
+          "sha2": "0.11.0"
+        }
+      },
+      "output": "edeeecee039d616e05f7c9a44c851da2b766b57bca2af41ac4c69815e0dac479"
+    },
+    {
+      "name": "a third-party version move changes the id",
+      "operation": "implementation_id",
+      "rules": [
+        "ids.third-party"
+      ],
+      "input": {
+        "source": "1e00e2d1ad3831d961dcf249c23bf3d2ef53ed3887a295b05a87a335c5a77309",
+        "uses": {},
+        "third_party": {
+          "sha2": "0.11.1"
+        }
+      },
+      "output": "b18633374c6f070e37af94aa47a98ca8d92c4b7d36b095bc446a9c70504398ec"
+    },
+    {
+      "name": "a name under uses is not the same as under third-party",
+      "operation": "implementation_id",
+      "rules": [
+        "ids.uses-not-third-party"
+      ],
+      "input": {
+        "source": "1e00e2d1ad3831d961dcf249c23bf3d2ef53ed3887a295b05a87a335c5a77309",
+        "uses": {
+          "sha2": "0.11.0"
+        },
+        "third_party": {}
+      },
+      "output": "97ddcfcbae133961881f9e87c449fc861d7c4dbd462e341fcd6705f1c60cdebd"
+    },
+    {
+      "name": "an interface id is over the surface's canonical text",
+      "operation": "interface_id",
+      "rules": [
+        "ids.interface-canonical"
+      ],
+      "input": {
+        "surface": {
+          "names": {
+            "f": {
+              "kind": "function",
+              "async": false,
+              "decorators": [],
+              "parameters": [],
+              "returns": null
+            }
+          }
+        }
+      },
+      "output": "56d7d021af505ae370f23726cbcb1c18cbb9e1529946b3e4b65d5a5cd9f251d3"
+    },
+    {
+      "name": "names without a leading underscore are public",
+      "operation": "python_surface",
+      "rules": [
+        "ids.surface-public-names"
+      ],
+      "input": {
+        "text": "import os\nfrom x import y\n\ndef f(): pass\ndef _g(): pass\nA = 1\n_B = 2\n"
+      },
+      "output": {
+        "names": {
+          "f": {
+            "kind": "function",
+            "async": false,
+            "decorators": [],
+            "parameters": [],
+            "returns": null
+          },
+          "A": {
+            "kind": "value",
+            "annotation": null
+          }
+        }
+      }
+    },
+    {
+      "name": "parameter kinds, annotations and whether there is a default",
+      "operation": "python_surface",
+      "rules": [
+        "ids.surface-parameters"
+      ],
+      "input": {
+        "text": "def f(a, /, b: int, c: str = 'x', *rest, d, e: bool = True, **more) -> list[int]:\n    return []\n"
+      },
+      "output": {
+        "names": {
+          "f": {
+            "kind": "function",
+            "async": false,
+            "decorators": [],
+            "parameters": [
+              {
+                "name": "a",
+                "kind": "positional-only",
+                "annotation": null,
+                "default": false
+              },
+              {
+                "name": "b",
+                "kind": "positional",
+                "annotation": "int",
+                "default": false
+              },
+              {
+                "name": "c",
+                "kind": "positional",
+                "annotation": "str",
+                "default": true
+              },
+              {
+                "name": "rest",
+                "kind": "variadic-positional",
+                "annotation": null,
+                "default": false
+              },
+              {
+                "name": "d",
+                "kind": "keyword-only",
+                "annotation": null,
+                "default": false
+              },
+              {
+                "name": "e",
+                "kind": "keyword-only",
+                "annotation": "bool",
+                "default": true
+              },
+              {
+                "name": "more",
+                "kind": "variadic-keyword",
+                "annotation": null,
+                "default": false
+              }
+            ],
+            "returns": "list[int]"
+          }
+        }
+      }
+    },
+    {
+      "name": "default values and bodies are not part of it",
+      "operation": "python_surface",
+      "rules": [
+        "ids.surface-no-bodies"
+      ],
+      "input": {
+        "text": "def f(a=1):\n    return a\n"
+      },
+      "output": {
+        "names": {
+          "f": {
+            "kind": "function",
+            "async": false,
+            "decorators": [],
+            "parameters": [
+              {
+                "name": "a",
+                "kind": "positional",
+                "annotation": null,
+                "default": true
+              }
+            ],
+            "returns": null
+          }
+        }
+      }
+    },
+    {
+      "name": "the same function with another default and body",
+      "operation": "python_surface",
+      "rules": [
+        "ids.surface-no-bodies"
+      ],
+      "input": {
+        "text": "def f(a=2):\n    '''Docstring.'''\n    return a * 2\n"
+      },
+      "output": {
+        "names": {
+          "f": {
+            "kind": "function",
+            "async": false,
+            "decorators": [],
+            "parameters": [
+              {
+                "name": "a",
+                "kind": "positional",
+                "annotation": null,
+                "default": true
+              }
+            ],
+            "returns": null
+          }
+        }
+      }
+    },
+    {
+      "name": "async functions and decorators",
+      "operation": "python_surface",
+      "rules": [
+        "ids.surface-functions"
+      ],
+      "input": {
+        "text": "import functools\n\n@functools.cache\nasync def f() -> None: ...\n"
+      },
+      "output": {
+        "names": {
+          "f": {
+            "kind": "function",
+            "async": true,
+            "decorators": [
+              "functools.cache"
+            ],
+            "parameters": [],
+            "returns": "None"
+          }
+        }
+      }
+    },
+    {
+      "name": "a class: bases, public members, nested classes and attributes",
+      "operation": "python_surface",
+      "rules": [
+        "ids.surface-classes"
+      ],
+      "input": {
+        "text": "class C(Base, metaclass=M):\n    x: int\n    y = 2\n    _z = 3\n    def __init__(self, v): ...\n    def m(self) -> int: ...\n    def _private(self): ...\n    @property\n    def p(self) -> str: ...\n    class Inner:\n        w: str\n"
+      },
+      "output": {
+        "names": {
+          "C": {
+            "kind": "class",
+            "bases": [
+              "Base",
+              "metaclass=M"
+            ],
+            "decorators": [],
+            "members": {
+              "x": {
+                "kind": "value",
+                "annotation": "int"
+              },
+              "y": {
+                "kind": "value",
+                "annotation": null
+              },
+              "__init__": {
+                "kind": "function",
+                "async": false,
+                "decorators": [],
+                "parameters": [
+                  {
+                    "name": "self",
+                    "kind": "positional",
+                    "annotation": null,
+                    "default": false
+                  },
+                  {
+                    "name": "v",
+                    "kind": "positional",
+                    "annotation": null,
+                    "default": false
+                  }
+                ],
+                "returns": null
+              },
+              "m": {
+                "kind": "function",
+                "async": false,
+                "decorators": [],
+                "parameters": [
+                  {
+                    "name": "self",
+                    "kind": "positional",
+                    "annotation": null,
+                    "default": false
+                  }
+                ],
+                "returns": "int"
+              },
+              "p": {
+                "kind": "function",
+                "async": false,
+                "decorators": [
+                  "property"
+                ],
+                "parameters": [
+                  {
+                    "name": "self",
+                    "kind": "positional",
+                    "annotation": null,
+                    "default": false
+                  }
+                ],
+                "returns": "str"
+              },
+              "Inner": {
+                "kind": "class",
+                "bases": [],
+                "decorators": [],
+                "members": {
+                  "w": {
+                    "kind": "value",
+                    "annotation": "str"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "__all__ chooses the names, imported ones say where from",
+      "operation": "python_surface",
+      "rules": [
+        "ids.surface-all"
+      ],
+      "input": {
+        "text": "from pubbase.errors import Refused\nfrom . import sibling\nfrom .mod import thing as other\nimport json\n__all__ = ['f', 'Refused', 'sibling', 'other', '_hidden']\ndef f(): ...\ndef g(): ...\ndef _hidden(): ...\n"
+      },
+      "output": {
+        "names": {
+          "f": {
+            "kind": "function",
+            "async": false,
+            "decorators": [],
+            "parameters": [],
+            "returns": null
+          },
+          "Refused": {
+            "kind": "imported",
+            "from": "pubbase.errors.Refused"
+          },
+          "sibling": {
+            "kind": "imported",
+            "from": ".sibling"
+          },
+          "other": {
+            "kind": "imported",
+            "from": ".mod.thing"
+          },
+          "_hidden": {
+            "kind": "function",
+            "async": false,
+            "decorators": [],
+            "parameters": [],
+            "returns": null
+          }
+        }
+      }
+    },
+    {
+      "name": "a later definition replaces an earlier one",
+      "operation": "python_surface",
+      "rules": [
+        "ids.surface-later-wins"
+      ],
+      "input": {
+        "text": "def f(a): ...\ndef f(a, b): ...\n"
+      },
+      "output": {
+        "names": {
+          "f": {
+            "kind": "function",
+            "async": false,
+            "decorators": [],
+            "parameters": [
+              {
+                "name": "a",
+                "kind": "positional",
+                "annotation": null,
+                "default": false
+              },
+              {
+                "name": "b",
+                "kind": "positional",
+                "annotation": null,
+                "default": false
+              }
+            ],
+            "returns": null
+          }
+        }
+      }
+    },
+    {
+      "name": "an annotated value",
+      "operation": "python_surface",
+      "rules": [
+        "ids.surface-values"
+      ],
+      "input": {
+        "text": "LIMIT: int = 5\n"
+      },
+      "output": {
+        "names": {
+          "LIMIT": {
+            "kind": "value",
+            "annotation": "int"
+          }
+        }
+      }
+    },
+    {
+      "name": "names under if, try and with count",
+      "operation": "python_surface",
+      "rules": [
+        "ids.surface-blocks"
+      ],
+      "input": {
+        "text": "from typing import TYPE_CHECKING\nif TYPE_CHECKING:\n    from x import Thing\ntry:\n    import tomllib\nexcept ImportError:\n    tomllib = None\n__all__ = ['Thing', 'tomllib', 'g']\nwith open('f') as handle:\n    def g(): ...\n"
+      },
+      "output": {
+        "names": {
+          "Thing": {
+            "kind": "imported",
+            "from": "x.Thing"
+          },
+          "tomllib": {
+            "kind": "value",
+            "annotation": null
+          },
+          "g": {
+            "kind": "function",
+            "async": false,
+            "decorators": [],
+            "parameters": [],
+            "returns": null
+          }
+        }
+      }
+    },
+    {
+      "name": "each name of a tuple assignment counts",
+      "operation": "python_surface",
+      "rules": [
+        "ids.surface-tuples",
+        "ids.surface-values"
+      ],
+      "input": {
+        "text": "A, (B, C) = 1, (2, 3)\n"
+      },
+      "output": {
+        "names": {
+          "A": {
+            "kind": "value",
+            "annotation": null
+          },
+          "B": {
+            "kind": "value",
+            "annotation": null
+          },
+          "C": {
+            "kind": "value",
+            "annotation": null
+          }
+        }
+      }
+    },
+    {
+      "name": "a class body's if counts too",
+      "operation": "python_surface",
+      "rules": [
+        "ids.surface-blocks"
+      ],
+      "input": {
+        "text": "class C:\n    if True:\n        def m(self): ...\n"
+      },
+      "output": {
+        "names": {
+          "C": {
+            "kind": "class",
+            "bases": [],
+            "decorators": [],
+            "members": {
+              "m": {
+                "kind": "function",
+                "async": false,
+                "decorators": [],
+                "parameters": [
+                  {
+                    "name": "self",
+                    "kind": "positional",
+                    "annotation": null,
+                    "default": false
+                  }
+                ],
+                "returns": null
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "text that is not Python",
+      "operation": "python_surface",
+      "rules": [
+        "ids.not-python"
+      ],
+      "input": {
+        "text": "def f(:\n"
+      },
+      "error": "not-python"
+    },
+    {
+      "name": "an __all__ that is not written out",
+      "operation": "python_surface",
+      "rules": [
+        "ids.not-python"
+      ],
+      "input": {
+        "text": "__all__ = names()\n"
+      },
+      "error": "not-python"
+    },
+    {
+      "name": "an __all__ naming something undefined",
+      "operation": "python_surface",
+      "rules": [
+        "ids.not-python"
+      ],
+      "input": {
+        "text": "__all__ = ['missing']\n"
+      },
+      "error": "not-python"
+    },
+    {
+      "name": "an __all__ added to",
+      "operation": "python_surface",
+      "rules": [
+        "ids.not-python"
+      ],
+      "input": {
+        "text": "__all__ = ['f']\n__all__ += ['g']\ndef f(): ...\ndef g(): ...\n"
+      },
+      "error": "not-python"
+    },
+    {
+      "name": "source files are hashed under item-source/2",
+      "operation": "source_id",
+      "rules": [
+        "ids.source-tag"
+      ],
+      "input": {
+        "files": {
+          "a.py": "x = 1\n"
+        }
+      },
+      "output": "c55aa6e80298093467c9a95d686250c342874c310dd073b2d0ade8b6239f3008"
+    },
+    {
+      "name": "tests are hashed under item-behaviour/2",
+      "operation": "behaviour_id",
+      "rules": [
+        "ids.behaviour-tag"
+      ],
+      "input": {
+        "tests": {
+          "items/a/vectors.json": "{}\n"
+        }
+      },
+      "output": "c9a0621b5d3d0bfd6e41816a4799b8023d9a392e54769e1599fc4a8817bc23a2"
+    },
+    {
+      "name": "a SPEC is hashed under item-contract/2",
+      "operation": "contract_id",
+      "rules": [
+        "ids.contract-tag"
+      ],
+      "input": {
+        "spec": "# a\n"
+      },
+      "output": "8aa3b3a10c03216e1dbe48223831500b00938e61c50431b41d54de3654e8caea"
+    },
+    {
+      "name": "no SPEC has no contract id",
+      "operation": "contract_id",
+      "rules": [
+        "ids.contract-tag"
+      ],
+      "input": {
+        "spec": null
+      },
+      "output": null
+    }
+  ]
+}

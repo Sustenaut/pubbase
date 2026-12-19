@@ -49,3 +49,11 @@ class NotObject(Refused):
     def __init__(self, path: object, found: str) -> None:
         self.path, self.found = path, found
         super().__init__(f"{path} holds a JSON {found}, not an object")
+
+
+class NotPython(Refused):
+    """Source text whose public surface cannot be read: not Python, or an
+    `__all__` that is not a list of names written out, or that names something
+    the module does not define."""
+
+    code = "not-python"

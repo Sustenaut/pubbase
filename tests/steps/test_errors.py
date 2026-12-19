@@ -18,6 +18,7 @@ def _shown(error: errors.Refused) -> dict:
 @when(phrase('I make the refusal "{kind}"'))
 def make(pubtest_ctx, kind):
     made = {"Refused": lambda: errors.Refused("no"), "NotJson": lambda: errors.NotJson("no"),
+            "NotPython": lambda: errors.NotPython("no"),
             "Outside": lambda: errors.Outside("p", "the input", ["here"])}[kind]
     pubtest_ctx.attempt(lambda: _shown(made()))
 

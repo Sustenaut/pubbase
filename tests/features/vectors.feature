@@ -1,9 +1,11 @@
-Feature: Each item's data vectors hold
+Feature: Each item's vectors hold
   An item whose behaviour is a function of its input pins it down in
-  items/NAME/vectors.json, which every language runs through a thin adapter
-  (the vectors' "adapter" says how). A vector that fails is named in the result.
+  items/NAME/vectors.json (format 1, items/VECTORS.md): the operations it
+  offers, its rules one sentence each, and the cases that pin every rule. One
+  generic runner runs every item's cases. A case that fails is named in the
+  result, with the rules it pins.
 
-  Scenario Outline: Every vector of an item holds
+  Scenario Outline: Every case of an item holds
     When I run the vectors of "<item>"
     Then the result is empty
 
@@ -12,3 +14,29 @@ Feature: Each item's data vectors hold
       | canonical |
       | blocks    |
       | env       |
+      | ids       |
+
+  Scenario Outline: Every item's vectors are well formed
+    When I check the form of the vectors of "<item>"
+    Then the result is empty
+
+    Examples:
+      | item      |
+      | canonical |
+      | blocks    |
+      | env       |
+      | ids       |
+
+  Scenario Outline: A vectors file that is not well formed is refused
+    When I check the form of the vectors of "env" with <change>
+    Then the result includes "<problem>"
+
+    Examples:
+      | change                            | problem                                  |
+      | a rule no case pins               | rule env.unpinned is pinned by no case |
+      | a case pinning an unlisted rule   | case 'a hyphenated name': rule env.unlisted is not listed |
+      | a case of an undeclared operation | case 'a hyphenated name': operation undeclared is not declared |
+      | a case missing a parameter        | case 'a hyphenated name': input [], not ['name'] |
+      | a case with an unlisted error     | case 'a hyphenated name': error unlisted is not one env_name lists |
+      | an output of the wrong type       | case 'a hyphenated name': output is not string |
+      | an unknown encoding               | operation env_name: encoding other.thing is not standard or env's own |
