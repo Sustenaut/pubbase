@@ -12,3 +12,4 @@ Feature: Each item's data vectors hold
       | canonical |
       | blocks    |
       | env       |
+      | ids       |

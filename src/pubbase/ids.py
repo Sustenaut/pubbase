@@ -1,0 +1,196 @@
+"""An item's ids, worked out from its parts: the hash rules every language's
+item tooling follows, and the public surface of a Python module.
+
+pubbase counts its own items with this module, and pubdep counts every other
+package's with it, so the two can never disagree on an id.
+
+Item `ids`; its contract is items/ids/SPEC.md.
+"""
+
+from __future__ import annotations
+
+import ast
+import hashlib
+from typing import Any
+
+from pubbase.canonical import canonical
+from pubbase.errors import NotPython
+
+SOURCE = "item-source/2"
+IMPLEMENTATION = "item-implementation/2"
+INTERFACE = "item-interface/2"
+BEHAVIOUR = "item-behaviour/2"
+CONTRACT = "item-contract/2"
+
+
+def digest(tag: str, parts: list[bytes]) -> str:
+    """sha256, as lower-case hex, over `tag` and then each part, every one of
+    them preceded by its length as 8 bytes, big-endian."""
+    hashed = hashlib.sha256()
+    for part in [tag.encode(), *parts]:
+        hashed.update(len(part).to_bytes(8, "big"))
+        hashed.update(part)
+    return hashed.hexdigest()
+
+
+def files_id(tag: str, files: dict[str, bytes]) -> str | None:
+    """The id of a set of files: each path and its bytes, in path order.
+    None when there are no files."""
+    if not files:
+        return None
+    parts: list[bytes] = []
+    for path in sorted(files):
+        parts += [path.encode(), files[path]]
+    return digest(tag, parts)
+
+
+def source_id(files: dict[str, bytes]) -> str | None:
+    """The item's own code: its source files, and nothing it uses."""
+    return files_id(SOURCE, files)
+
+
+def behaviour_id(tests: dict[str, bytes]) -> str | None:
+    """What the item does: its vectors and scenarios."""
+    return files_id(BEHAVIOUR, tests)
+
+
+def contract_id(spec: bytes | None) -> str | None:
+    """What the item promises in words: its SPEC.md. None when it has none."""
+    return None if spec is None else digest(CONTRACT, [spec])
+
+
+def implementation_id(source: str, uses: dict[str, str], third_party: dict[str, str]) -> str:
+    """The item's code and everything under it: its source id, then each item
+    it uses with that item's implementation id, then each third-party package
+    with the version it is locked at, both in name order."""
+    parts = [source.encode(), b"uses", str(len(uses)).encode()]
+    for name in sorted(uses):
+        parts += [name.encode(), uses[name].encode()]
+    parts += [b"third-party", str(len(third_party)).encode()]
+    for name in sorted(third_party):
+        parts += [name.encode(), third_party[name].encode()]
+    return digest(IMPLEMENTATION, parts)
+
+
+def interface_id(surface: Any) -> str:
+    """The id of a public surface: its canonical JSON text."""
+    return digest(INTERFACE, [canonical(surface).encode()])
+
+
+# The Python surface.
+
+_KINDS = (("posonlyargs", "positional-only"), ("args", "positional"))
+
+
+def _text(node: ast.AST | None) -> str | None:
+    return None if node is None else ast.unparse(node)
+
+
+def _public(name: str) -> bool:
+    return not name.startswith("_") or (name.startswith("__") and name.endswith("__") and len(name) > 4)
+
+
+def _parameters(arguments: ast.arguments) -> list[dict[str, Any]]:
+    out = []
+    positional = [(arg, kind) for field, kind in _KINDS for arg in getattr(arguments, field)]
+    defaults = [False] * (len(positional) - len(arguments.defaults)) + [True] * len(arguments.defaults)
+    for (arg, kind), default in zip(positional, defaults, strict=True):
+        out.append({"name": arg.arg, "kind": kind, "annotation": _text(arg.annotation), "default": default})
+    if arguments.vararg:
+        out.append({"name": arguments.vararg.arg, "kind": "variadic-positional",
+                    "annotation": _text(arguments.vararg.annotation), "default": False})
+    for arg, default in zip(arguments.kwonlyargs, arguments.kw_defaults, strict=True):
+        out.append({"name": arg.arg, "kind": "keyword-only", "annotation": _text(arg.annotation),
+                    "default": default is not None})
+    if arguments.kwarg:
+        out.append({"name": arguments.kwarg.arg, "kind": "variadic-keyword",
+                    "annotation": _text(arguments.kwarg.annotation), "default": False})
+    return out
+
+
+def _function(node: ast.FunctionDef | ast.AsyncFunctionDef) -> dict[str, Any]:
+    return {"kind": "function", "async": isinstance(node, ast.AsyncFunctionDef),
+            "decorators": [ast.unparse(d) for d in node.decorator_list],
+            "parameters": _parameters(node.args), "returns": _text(node.returns)}
+
+
+def _class(node: ast.ClassDef) -> dict[str, Any]:
+    bases = [ast.unparse(b) for b in node.bases] + [f"{k.arg}={ast.unparse(k.value)}" for k in node.keywords]
+    members = {name: entry for name, entry in _definitions(node.body).items() if _public(name)}
+    return {"kind": "class", "bases": bases, "decorators": [ast.unparse(d) for d in node.decorator_list],
+            "members": members}
+
+
+def _definitions(body: list[ast.stmt]) -> dict[str, dict[str, Any]]:
+    """Each name the statements define, later definitions replacing earlier ones."""
+    out: dict[str, dict[str, Any]] = {}
+    for node in body:
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            out[node.name] = _function(node)
+        elif isinstance(node, ast.ClassDef):
+            out[node.name] = _class(node)
+        elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+            out[node.target.id] = {"kind": "value", "annotation": _text(node.annotation)}
+        elif isinstance(node, ast.Assign):
+            for target in node.targets:
+                if isinstance(target, ast.Name):
+                    out[target.id] = {"kind": "value", "annotation": None}
+    return out
+
+
+def _imports(body: list[ast.stmt]) -> dict[str, dict[str, Any]]:
+    """Each name the statements import, and where from."""
+    out: dict[str, dict[str, Any]] = {}
+    for node in body:
+        if isinstance(node, ast.ImportFrom) and node.module != "__future__":
+            base = "." * node.level + (node.module or "")
+            for alias in node.names:
+                origin = base + ("." if node.module else "") + alias.name
+                out[alias.asname or alias.name] = {"kind": "imported", "from": origin}
+        elif isinstance(node, ast.Import):
+            for alias in node.names:
+                out[alias.asname or alias.name.split(".")[0]] = {"kind": "imported", "from": alias.name}
+    return out
+
+
+def _exported(body: list[ast.stmt]) -> list[str] | None:
+    """The names `__all__` lists, or None when the module has no `__all__`."""
+    found = None
+    for node in body:
+        if isinstance(node, ast.Assign):
+            targets = node.targets
+        elif isinstance(node, ast.AnnAssign):
+            targets = [node.target]
+        else:
+            continue
+        if any(isinstance(t, ast.Name) and t.id == "__all__" for t in targets):
+            value = node.value
+            if not (isinstance(value, (ast.List, ast.Tuple))
+                    and all(isinstance(e, ast.Constant) and isinstance(e.value, str) for e in value.elts)):
+                raise NotPython("__all__ must be a list or tuple of names written out")
+            found = [e.value for e in value.elts]
+    return found
+
+
+def python_surface(text: str) -> dict[str, Any]:
+    """The public surface of a Python module's source text: each public name,
+    what kind of thing it is, and its signature. Docstrings, bodies and
+    default values are not part of it."""
+    try:
+        tree = ast.parse(text)
+    except SyntaxError as error:
+        raise NotPython(f"not Python: {error.msg} (line {error.lineno})") from error
+    defined, imported = _definitions(tree.body), _imports(tree.body)
+    exported = _exported(tree.body)
+    if exported is None:
+        return {"names": {name: entry for name, entry in defined.items() if not name.startswith("_")}}
+    names = {}
+    for name in exported:
+        if name in defined:
+            names[name] = defined[name]
+        elif name in imported:
+            names[name] = imported[name]
+        else:
+            raise NotPython(f"__all__ names {name}, which the module does not define")
+    names.pop("__all__", None)
+    return {"names": names}

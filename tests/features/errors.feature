@@ -9,10 +9,11 @@ Feature: errors: what pubbase raises, which a tool turns into its own way of sto
     And the result's "value_error" is "true"
 
     Examples:
-      | kind    | code     |
-      | Refused | refused  |
-      | Outside | outside  |
-      | NotJson | not-json |
+      | kind      | code       |
+      | Refused   | refused    |
+      | Outside   | outside    |
+      | NotJson   | not-json   |
+      | NotPython | not-python |
 
   Scenario: Outside says what, where and which places
     When I make the refusal "Outside" for "/etc/x" as "the input", allowed in "here,there"

@@ -17,6 +17,10 @@ prefix (`pubrules: …`).
 - `NotObject(path, found)`, code `not-object`: JSON that is not an object. It
   carries the path and the JSON kind found (`array`, `string`, `number`,
   `boolean` or `null`), and says `PATH holds a JSON KIND, not an object`.
+- `NotPython`, code `not-python`: source text whose public surface cannot
+  be read (item `ids`): not Python, an `__all__` that is not a list or tuple
+  of names written out, or one that names something the module does not
+  define.
 
 In Python each is a `ValueError`, so code that caught the error a tool's own
 copy raised keeps working.

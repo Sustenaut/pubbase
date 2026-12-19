@@ -1,4 +1,5 @@
 {
+  "tier": 0,
   "uses": ["errors"],
   "tests": ["tests/features/paths.feature"]
 }

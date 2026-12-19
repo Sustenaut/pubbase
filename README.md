@@ -33,7 +33,8 @@ except Refused as refusal:
 | `blocks` | `version_of`, `upgrade(block, steps)`, `upgraded(config, name, steps)`: a versioned config block brought to its newest shape | [SPEC](items/blocks/SPEC.md) | [vectors](items/blocks/vectors.json) |
 | `files` | `json_object(path)`: the JSON object a UTF-8 file holds, or `Missing`, `NotJson`, `NotObject` | [SPEC](items/files/SPEC.md) | [scenarios](tests/features/files.feature) |
 | `env` | `env_name(name)`: the environment variable a name is exported under (upper case, `-` to `_`) | [SPEC](items/env/SPEC.md) | [vectors](items/env/vectors.json) |
-| `errors` | `Refused`, `Outside`, `NotJson`, `Missing`, `NotObject`, each with a `code` | [SPEC](items/errors/SPEC.md) | [scenarios](tests/features/errors.feature) |
+| `ids` | `digest`, `source_id`, `implementation_id`, `interface_id`, `behaviour_id`, `contract_id`, `python_surface`: the rules every package's item ids follow | [SPEC](items/ids/SPEC.md) | [vectors](items/ids/vectors.json) |
+| `errors` | `Refused`, `Outside`, `NotJson`, `Missing`, `NotObject`, `NotPython`, each with a `code` | [SPEC](items/errors/SPEC.md) | [scenarios](tests/features/errors.feature) |
 
 An item is one module. Its tests are data vectors where its behaviour is a
 function of its input, so that the same vectors can later prove an item in
@@ -41,13 +42,22 @@ another language behaves the same, and scenarios where it touches the system.
 
 ## Item ids
 
-Each item has two ids, recorded in `src/pubbase/items.json` and shipped in
-the wheel:
+Each item has five ids and a tier, recorded in `src/pubbase/items.json`
+(format 2) and shipped in the wheel. Item `ids` holds the rules, the same for
+every package: pubdep counts other packages' items with it.
 
-- **implementation:** sha256 over its module and the implementation ids of
-  the items it uses (`items/NAME/item.json`'s `uses`), so a change deep
-  inside reaches every item above it;
-- **behaviour:** sha256 over its contract and its tests.
+- **source:** its module;
+- **implementation:** its source and the implementation ids of the items it
+  uses (`items/NAME/item.json`'s `uses`), so a change deep inside reaches
+  every item above it;
+- **interface:** its public surface, names and signatures;
+- **behaviour:** its tests (vectors or scenarios): a change here is an output
+  change;
+- **contract:** its SPEC.md.
+
+Comparing two records says what kind of change each item had: only what it
+uses (implementation alone), its code (source), its surface (interface) or its
+outputs (behaviour). Every pubbase item is tier 0.
 
 ```sh
 python -m pubbase items            # each item and its implementation id
@@ -58,7 +68,8 @@ python -m pubbase items --check    # in a checkout: fail when it is out of date
 
 The suite runs the check, so a pull request that changes an item without
 writing items.json fails. It also fails when an item's `uses` differ from the
-pubbase modules its module imports.
+pubbase modules its module imports, when it imports anything outside the
+standard library, or when it uses an item of a higher tier.
 
 ## What may go in
 

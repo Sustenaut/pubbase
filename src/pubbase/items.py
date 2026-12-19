@@ -1,42 +1,44 @@
-"""Each item's ids, as written to items.json, and the check that the file is current.
+"""Each item's ids, as written to items.json (format 2), and the check that the
+file is current.
 
-An item is one module of pubbase, with a contract (`items/NAME/SPEC.md`) and
-tests that pin it down: data vectors (`items/NAME/vectors.json`) where the
-behaviour is a function of its input, or scenarios (`tests/features/NAME.feature`)
-where it touches the system. Each item has two ids:
+An item is one module of pubbase, with a contract (`items/NAME/SPEC.md`), tests
+that pin it down (data vectors in `items/NAME/vectors.json`, or scenarios in
+`tests/features/NAME.feature`), and a tier (`items/NAME/item.json`). Its ids
+follow item `ids`, the rules every package's items are counted by:
 
-- implementation: sha256 over its module's text and, in name order, the
-  implementation ids of the items it uses (its `uses`), so a change deep
-  inside reaches every item above it;
-- behaviour: sha256 over its contract and its tests.
+- source: its module's text;
+- implementation: its source id and, in name order, the implementation ids of
+  the items it uses, so a change deep inside reaches every item above it;
+- interface: its public surface (names and signatures);
+- behaviour: its tests;
+- contract: its SPEC.md.
 
-items.json is pubbase's record of both, written by `python -m pubbase items
+items.json is pubbase's record of them, written by `python -m pubbase items
 --write` from the source tree and shipped in the wheel. `--check` fails when it
-is out of date, or when an item's `uses` differ from the pubbase modules its
-module imports.
+is out of date, when an item's `uses` differ from the pubbase modules its module
+imports, when an item imports anything outside the standard library, or when
+an item uses one of a higher tier.
 
-This module is not an item: it is how items are counted.
+This module is not an item: it is how pubbase counts its own.
 """
 
 from __future__ import annotations
 
 import ast
-import hashlib
 import json
+import sys
 from importlib import resources
 from pathlib import Path
 from typing import Any
 
-FORMAT = 1
+from pubbase import ids
+
+FORMAT = 2
 RECORD = "src/pubbase/items.json"
-
-
-def _sha256(parts: list[bytes]) -> str:
-    digest = hashlib.sha256()
-    for part in parts:
-        digest.update(len(part).to_bytes(8, "big"))
-        digest.update(part)
-    return digest.hexdigest()
+# pubbase is tier 0 and uses the standard library only, so no third-party
+# package is allowed to it, primitive or not.
+PACKAGE = {"name": "pubbase", "ecosystem": "pypi", "tier0_primitives": []}
+TIERS = range(5)
 
 
 def declared(root: Path) -> dict[str, dict[str, Any]]:
@@ -47,47 +49,62 @@ def declared(root: Path) -> dict[str, dict[str, Any]]:
     return out
 
 
-def imports(root: Path, name: str) -> list[str]:
-    """The pubbase modules item `name`'s module imports, in name order."""
-    tree = ast.parse((root / "src" / "pubbase" / f"{name}.py").read_text(encoding="utf-8"))
-    found = set()
+def _module(root: Path, name: str) -> Path:
+    return root / "src" / "pubbase" / f"{name}.py"
+
+
+def imports(root: Path, name: str) -> tuple[list[str], list[str]]:
+    """The pubbase modules item `name`'s module imports, and the top-level
+    modules it imports from outside pubbase and the standard library, each
+    in name order."""
+    tree = ast.parse(_module(root, name).read_text(encoding="utf-8"))
+    ours, other = set(), set()
+    modules = []
     for node in ast.walk(tree):
-        if isinstance(node, ast.ImportFrom) and node.module and node.module.startswith("pubbase."):
-            found.add(node.module.split(".")[1])
+        if isinstance(node, ast.ImportFrom) and node.module and not node.level:
+            modules.append(node.module)
         elif isinstance(node, ast.Import):
-            found.update(a.name.split(".")[1] for a in node.names if a.name.startswith("pubbase."))
-    return sorted(found)
+            modules += [alias.name for alias in node.names]
+    for module in modules:
+        top = module.split(".")[0]
+        if top == "pubbase":
+            ours.add(module.split(".")[1])
+        elif top not in sys.stdlib_module_names and top != "__future__":
+            other.add(top)
+    return sorted(ours), sorted(other)
 
 
 def computed(root: Path) -> dict[str, Any]:
     """items.json's content, worked out from the source tree at `root`."""
     items = declared(root)
-    ids: dict[str, dict[str, str]] = {}
+    done: dict[str, str] = {}
 
     def implementation(name: str, seen: tuple[str, ...] = ()) -> str:
         if name in seen:
             raise ValueError(f"items use each other in a cycle: {' -> '.join([*seen, name])}")
-        if name not in ids:
-            uses = sorted(items[name].get("uses", []))
-            parts = [b"pubbase-item-implementation/1", (root / "src" / "pubbase" / f"{name}.py").read_bytes()]
-            for used in uses:
-                parts += [used.encode(), implementation(used, (*seen, name)).encode()]
-            ids[name] = {"implementation": _sha256(parts)}
-        return ids[name]["implementation"]
+        if name not in done:
+            source = ids.source_id({f"src/pubbase/{name}.py": _module(root, name).read_bytes()})
+            uses = {used: implementation(used, (*seen, name)) for used in items[name].get("uses", [])}
+            done[name] = ids.implementation_id(source, uses, {})
+        return done[name]
 
     out = {}
     for name, item in items.items():
         tests = sorted(item["tests"])
-        parts = [b"pubbase-item-behaviour/1"]
-        for path in [f"items/{name}/SPEC.md", *tests]:
-            parts += [path.encode(), (root / path).read_bytes()]
+        spec = root / "items" / name / "SPEC.md"
+        module = _module(root, name)
         out[name] = {
+            "tier": item["tier"],
             "uses": sorted(item.get("uses", [])),
+            "third_party": [],
             "tests": tests,
+            "source": ids.source_id({f"src/pubbase/{name}.py": module.read_bytes()}),
             "implementation": implementation(name),
-            "behaviour": _sha256(parts),
+            "interface": ids.interface_id(ids.python_surface(module.read_text(encoding="utf-8"))),
+            "behaviour": ids.behaviour_id({path: (root / path).read_bytes() for path in tests}),
+            "contract": ids.contract_id(spec.read_bytes() if spec.is_file() else None),
         }
-    return {"format": FORMAT, "items": out}
+    return {"format": FORMAT, "package": PACKAGE, "items": out}
 
 
 def problems(root: Path) -> list[str]:
@@ -95,15 +112,25 @@ def problems(root: Path) -> list[str]:
     found = []
     items = declared(root)
     for name, item in items.items():
-        if not (root / "src" / "pubbase" / f"{name}.py").is_file():
+        if not _module(root, name).is_file():
             found.append(f"item {name} has no module src/pubbase/{name}.py")
             continue
-        used, imported = sorted(item.get("uses", [])), imports(root, name)
+        if item.get("tier") not in TIERS or isinstance(item.get("tier"), bool):
+            found.append(f"item {name} has no tier: give items/{name}/item.json a \"tier\" from 0 to 4")
+            continue
+        used = sorted(item.get("uses", []))
+        imported, other = imports(root, name)
         if used != imported:
             found.append(f"item {name} uses {used or 'nothing'} but its module imports {imported or 'nothing'}")
-        for other in used:
-            if other not in items:
-                found.append(f"item {name} uses {other}, which is not an item")
+        for package in other:
+            if item["tier"] > 0 or package not in PACKAGE["tier0_primitives"]:
+                found.append(f"item {name} imports {package}, which is not in the standard library")
+        for dependency in used:
+            if dependency not in items:
+                found.append(f"item {name} uses {dependency}, which is not an item")
+            elif items[dependency].get("tier", 0) > item["tier"]:
+                found.append(f"item {name} (tier {item['tier']}) uses {dependency}, "
+                             f"which is tier {items[dependency]['tier']}")
     if found:
         return found
     record = root / RECORD

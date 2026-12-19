@@ -1,0 +1,469 @@
+{
+  "item": "ids",
+  "adapter": "Text in a vector is UTF-8. `digest`: call digest(tag, parts) with each part encoded. `files`: call files_id(tag, files) with each file's text encoded; null means no id. `implementation`: call implementation_id(source, uses, third_party). `interface`: call interface_id on the JSON value. `surface`: call python_surface on the text and compare the result as JSON, or the error's code with `error`.",
+  "vectors": [
+    {
+      "name": "a tag and no parts",
+      "digest": {
+        "tag": "item-source/2",
+        "parts": []
+      },
+      "output": "d132efd88bb431723b4f028ad5b0265785413b8b49b25506ef6f5916baa90201"
+    },
+    {
+      "name": "one empty part is not the same as no parts",
+      "digest": {
+        "tag": "item-source/2",
+        "parts": [
+          ""
+        ]
+      },
+      "output": "2feeede55eb1d619da2bed9247ed47a70f7784ae12888fc1096439cef4f8acb9"
+    },
+    {
+      "name": "parts keep their boundaries: ab|c",
+      "digest": {
+        "tag": "item-source/2",
+        "parts": [
+          "ab",
+          "c"
+        ]
+      },
+      "output": "4c466aea4884532d85a5a239814f1b8a0d1a36b940e7ae8f60fbd9e5500b1cd5"
+    },
+    {
+      "name": "parts keep their boundaries: a|bc",
+      "digest": {
+        "tag": "item-source/2",
+        "parts": [
+          "a",
+          "bc"
+        ]
+      },
+      "output": "21c307ed406d15ec08a42670fd059dcb9bb5c64051a2ceb9882281734065a61d"
+    },
+    {
+      "name": "text is hashed as UTF-8",
+      "digest": {
+        "tag": "item-contract/2",
+        "parts": [
+          "é 日本"
+        ]
+      },
+      "output": "7f1fd5f545b57f658acf4a70739cd8d481a425337eb8beaa5e6228098c6b28d0"
+    },
+    {
+      "name": "files are taken in path order, not as given",
+      "files": {
+        "tag": "item-behaviour/2",
+        "files": {
+          "b.json": "2",
+          "a.json": "1"
+        }
+      },
+      "output": "a20505d9fa43d8fa491998550fa2dbfe2ac8e218b4c2ffa845cba14db0ce3416"
+    },
+    {
+      "name": "the same files given in the other order",
+      "files": {
+        "tag": "item-behaviour/2",
+        "files": {
+          "a.json": "1",
+          "b.json": "2"
+        }
+      },
+      "output": "a20505d9fa43d8fa491998550fa2dbfe2ac8e218b4c2ffa845cba14db0ce3416"
+    },
+    {
+      "name": "no files have no id",
+      "files": {
+        "tag": "item-behaviour/2",
+        "files": {}
+      },
+      "output": null
+    },
+    {
+      "name": "an item that uses nothing",
+      "implementation": {
+        "source": "1e00e2d1ad3831d961dcf249c23bf3d2ef53ed3887a295b05a87a335c5a77309",
+        "uses": {},
+        "third_party": {}
+      },
+      "output": "de25bac9812c3c009b573ecf9156f27f15ed9d2b1f079e98fa3bbcfd4f571e45"
+    },
+    {
+      "name": "uses are taken in name order",
+      "implementation": {
+        "source": "1e00e2d1ad3831d961dcf249c23bf3d2ef53ed3887a295b05a87a335c5a77309",
+        "uses": {
+          "b": "2222222222222222222222222222222222222222222222222222222222222222",
+          "a": "1111111111111111111111111111111111111111111111111111111111111111"
+        },
+        "third_party": {}
+      },
+      "output": "dc780fc73f7493f62d208459c252cbef6a6e80fd5f35f184819b3533243156bb"
+    },
+    {
+      "name": "a third-party package and its locked version",
+      "implementation": {
+        "source": "1e00e2d1ad3831d961dcf249c23bf3d2ef53ed3887a295b05a87a335c5a77309",
+        "uses": {},
+        "third_party": {
+          "sha2": "0.11.0"
+        }
+      },
+      "output": "edeeecee039d616e05f7c9a44c851da2b766b57bca2af41ac4c69815e0dac479"
+    },
+    {
+      "name": "a third-party version move changes the id",
+      "implementation": {
+        "source": "1e00e2d1ad3831d961dcf249c23bf3d2ef53ed3887a295b05a87a335c5a77309",
+        "uses": {},
+        "third_party": {
+          "sha2": "0.11.1"
+        }
+      },
+      "output": "b18633374c6f070e37af94aa47a98ca8d92c4b7d36b095bc446a9c70504398ec"
+    },
+    {
+      "name": "a name under uses is not the same as under third-party",
+      "implementation": {
+        "source": "1e00e2d1ad3831d961dcf249c23bf3d2ef53ed3887a295b05a87a335c5a77309",
+        "uses": {
+          "sha2": "0.11.0"
+        },
+        "third_party": {}
+      },
+      "output": "97ddcfcbae133961881f9e87c449fc861d7c4dbd462e341fcd6705f1c60cdebd"
+    },
+    {
+      "name": "an interface id is over the surface's canonical text",
+      "interface": {
+        "names": {
+          "f": {
+            "kind": "function",
+            "async": false,
+            "decorators": [],
+            "parameters": [],
+            "returns": null
+          }
+        }
+      },
+      "output": "56d7d021af505ae370f23726cbcb1c18cbb9e1529946b3e4b65d5a5cd9f251d3"
+    },
+    {
+      "name": "names without a leading underscore are public",
+      "surface": "import os\nfrom x import y\n\ndef f(): pass\ndef _g(): pass\nA = 1\n_B = 2\n",
+      "output": {
+        "names": {
+          "f": {
+            "kind": "function",
+            "async": false,
+            "decorators": [],
+            "parameters": [],
+            "returns": null
+          },
+          "A": {
+            "kind": "value",
+            "annotation": null
+          }
+        }
+      }
+    },
+    {
+      "name": "parameter kinds, annotations and whether there is a default",
+      "surface": "def f(a, /, b: int, c: str = 'x', *rest, d, e: bool = True, **more) -> list[int]:\n    return []\n",
+      "output": {
+        "names": {
+          "f": {
+            "kind": "function",
+            "async": false,
+            "decorators": [],
+            "parameters": [
+              {
+                "name": "a",
+                "kind": "positional-only",
+                "annotation": null,
+                "default": false
+              },
+              {
+                "name": "b",
+                "kind": "positional",
+                "annotation": "int",
+                "default": false
+              },
+              {
+                "name": "c",
+                "kind": "positional",
+                "annotation": "str",
+                "default": true
+              },
+              {
+                "name": "rest",
+                "kind": "variadic-positional",
+                "annotation": null,
+                "default": false
+              },
+              {
+                "name": "d",
+                "kind": "keyword-only",
+                "annotation": null,
+                "default": false
+              },
+              {
+                "name": "e",
+                "kind": "keyword-only",
+                "annotation": "bool",
+                "default": true
+              },
+              {
+                "name": "more",
+                "kind": "variadic-keyword",
+                "annotation": null,
+                "default": false
+              }
+            ],
+            "returns": "list[int]"
+          }
+        }
+      }
+    },
+    {
+      "name": "default values and bodies are not part of it",
+      "surface": "def f(a=1):\n    return a\n",
+      "output": {
+        "names": {
+          "f": {
+            "kind": "function",
+            "async": false,
+            "decorators": [],
+            "parameters": [
+              {
+                "name": "a",
+                "kind": "positional",
+                "annotation": null,
+                "default": true
+              }
+            ],
+            "returns": null
+          }
+        }
+      }
+    },
+    {
+      "name": "the same function with another default and body",
+      "surface": "def f(a=2):\n    '''Docstring.'''\n    return a * 2\n",
+      "output": {
+        "names": {
+          "f": {
+            "kind": "function",
+            "async": false,
+            "decorators": [],
+            "parameters": [
+              {
+                "name": "a",
+                "kind": "positional",
+                "annotation": null,
+                "default": true
+              }
+            ],
+            "returns": null
+          }
+        }
+      }
+    },
+    {
+      "name": "async functions and decorators",
+      "surface": "import functools\n\n@functools.cache\nasync def f() -> None: ...\n",
+      "output": {
+        "names": {
+          "f": {
+            "kind": "function",
+            "async": true,
+            "decorators": [
+              "functools.cache"
+            ],
+            "parameters": [],
+            "returns": "None"
+          }
+        }
+      }
+    },
+    {
+      "name": "a class: bases, public members, nested classes and attributes",
+      "surface": "class C(Base, metaclass=M):\n    x: int\n    y = 2\n    _z = 3\n    def __init__(self, v): ...\n    def m(self) -> int: ...\n    def _private(self): ...\n    @property\n    def p(self) -> str: ...\n    class Inner:\n        w: str\n",
+      "output": {
+        "names": {
+          "C": {
+            "kind": "class",
+            "bases": [
+              "Base",
+              "metaclass=M"
+            ],
+            "decorators": [],
+            "members": {
+              "x": {
+                "kind": "value",
+                "annotation": "int"
+              },
+              "y": {
+                "kind": "value",
+                "annotation": null
+              },
+              "__init__": {
+                "kind": "function",
+                "async": false,
+                "decorators": [],
+                "parameters": [
+                  {
+                    "name": "self",
+                    "kind": "positional",
+                    "annotation": null,
+                    "default": false
+                  },
+                  {
+                    "name": "v",
+                    "kind": "positional",
+                    "annotation": null,
+                    "default": false
+                  }
+                ],
+                "returns": null
+              },
+              "m": {
+                "kind": "function",
+                "async": false,
+                "decorators": [],
+                "parameters": [
+                  {
+                    "name": "self",
+                    "kind": "positional",
+                    "annotation": null,
+                    "default": false
+                  }
+                ],
+                "returns": "int"
+              },
+              "p": {
+                "kind": "function",
+                "async": false,
+                "decorators": [
+                  "property"
+                ],
+                "parameters": [
+                  {
+                    "name": "self",
+                    "kind": "positional",
+                    "annotation": null,
+                    "default": false
+                  }
+                ],
+                "returns": "str"
+              },
+              "Inner": {
+                "kind": "class",
+                "bases": [],
+                "decorators": [],
+                "members": {
+                  "w": {
+                    "kind": "value",
+                    "annotation": "str"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "__all__ chooses the names, imported ones say where from",
+      "surface": "from pubbase.errors import Refused\nfrom . import sibling\nfrom .mod import thing as other\nimport json\n__all__ = ['f', 'Refused', 'sibling', 'other', '_hidden']\ndef f(): ...\ndef g(): ...\ndef _hidden(): ...\n",
+      "output": {
+        "names": {
+          "f": {
+            "kind": "function",
+            "async": false,
+            "decorators": [],
+            "parameters": [],
+            "returns": null
+          },
+          "Refused": {
+            "kind": "imported",
+            "from": "pubbase.errors.Refused"
+          },
+          "sibling": {
+            "kind": "imported",
+            "from": ".sibling"
+          },
+          "other": {
+            "kind": "imported",
+            "from": ".mod.thing"
+          },
+          "_hidden": {
+            "kind": "function",
+            "async": false,
+            "decorators": [],
+            "parameters": [],
+            "returns": null
+          }
+        }
+      }
+    },
+    {
+      "name": "a later definition replaces an earlier one",
+      "surface": "def f(a): ...\ndef f(a, b): ...\n",
+      "output": {
+        "names": {
+          "f": {
+            "kind": "function",
+            "async": false,
+            "decorators": [],
+            "parameters": [
+              {
+                "name": "a",
+                "kind": "positional",
+                "annotation": null,
+                "default": false
+              },
+              {
+                "name": "b",
+                "kind": "positional",
+                "annotation": null,
+                "default": false
+              }
+            ],
+            "returns": null
+          }
+        }
+      }
+    },
+    {
+      "name": "an annotated value",
+      "surface": "LIMIT: int = 5\n",
+      "output": {
+        "names": {
+          "LIMIT": {
+            "kind": "value",
+            "annotation": "int"
+          }
+        }
+      }
+    },
+    {
+      "name": "text that is not Python",
+      "surface": "def f(:\n",
+      "error": "not-python"
+    },
+    {
+      "name": "an __all__ that is not written out",
+      "surface": "__all__ = names()\n",
+      "error": "not-python"
+    },
+    {
+      "name": "an __all__ naming something undefined",
+      "surface": "__all__ = ['missing']\n",
+      "error": "not-python"
+    }
+  ]
+}

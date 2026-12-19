@@ -13,7 +13,7 @@ from typing import Any
 from pubtest.steps import phrase
 from pytest_bdd import scenarios, when
 
-from pubbase import Refused, canonical, env_name, upgrade
+from pubbase import Refused, canonical, env_name, ids, upgrade
 
 scenarios("vectors.feature")
 
@@ -57,7 +57,31 @@ def _env(vector: dict[str, Any]) -> str | None:
     return None if got == vector["output"] else f"{vector['name']}: {got!r}, not {vector['output']!r}"
 
 
-ADAPTERS = {"canonical": _canonical, "blocks": _blocks, "env": _env}
+def _ids(vector: dict[str, Any]) -> str | None:
+    try:
+        if "digest" in vector:
+            got: Any = ids.digest(vector["digest"]["tag"], [p.encode() for p in vector["digest"]["parts"]])
+        elif "files" in vector:
+            files = {path: text.encode() for path, text in vector["files"]["files"].items()}
+            got = ids.files_id(vector["files"]["tag"], files)
+        elif "implementation" in vector:
+            given = vector["implementation"]
+            got = ids.implementation_id(given["source"], given["uses"], given["third_party"])
+        elif "interface" in vector:
+            got = ids.interface_id(vector["interface"])
+        else:
+            got = ids.python_surface(vector["surface"])
+    except Refused as error:
+        return None if vector.get("error") == error.code else f"{vector['name']}: refused {error.code}"
+    if "output" not in vector:
+        return f"{vector['name']}: {got!r}, not refused {vector['error']}"
+    # Compared as JSON text, so null and a missing id, or 1 and true, are not taken as equal.
+    if json.dumps(got, sort_keys=True) != json.dumps(vector["output"], sort_keys=True):
+        return f"{vector['name']}: {got!r}, not {vector['output']!r}"
+    return None
+
+
+ADAPTERS = {"canonical": _canonical, "blocks": _blocks, "env": _env, "ids": _ids}
 
 
 @when(phrase('I run the vectors of "{item}"'))
