@@ -43,8 +43,9 @@ another language behaves the same, and scenarios where it touches the system.
 Vectors keep three things apart ([format 1](items/VECTORS.md)): the
 operations an item offers (parameters and result as JSON Schema), its rules
 (one sentence each, with a stable id), and the cases that pin every rule.
-One generic runner runs every item's cases, and a check refuses a file with a
-rule no case pins or a case of an undeclared operation.
+One generic runner runs every item's cases, and a form check refuses a
+malformed file ([Checks](items/VECTORS.md#checks)), such as one with a rule
+no case pins.
 
 ## Item ids
 
