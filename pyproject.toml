@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pubbase"
-version = "0.1.1"
+version = "0.2.0"
 description = "The bottom tier of the pub* tools: small helpers on the standard library only, each with its own contract, test vectors and id."
 readme = "README.md"
 license = "Apache-2.0"
