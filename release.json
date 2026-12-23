@@ -12,5 +12,11 @@
     "pyproject.toml"
   ],
   "install": "pip install pubbase=={version}",
-  "key": "pub:sha2-256:ojxkunul3boea4sk6lrwv6tfkyo73nrlxlmnzsj37wfnozv2flma"
+  "key": "pub:sha2-256:ojxkunul3boea4sk6lrwv6tfkyo73nrlxlmnzsj37wfnozv2flma",
+  "keys": {
+    "schryer": [
+      "pub:sha2-256:ojxkunul3boea4sk6lrwv6tfkyo73nrlxlmnzsj37wfnozv2flma",
+      "pub:sha2-384:cg2qhudwabap2vaumtgdwrbqm3w34dtwytotp72mdvdssm3dvrsdlqgdyed25b46vdg7ys7yvi43a"
+    ]
+  }
 }
