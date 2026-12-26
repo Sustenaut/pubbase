@@ -5,6 +5,7 @@
 # The suite's coverage, and what a build leaves.
 /coverage
 *.egg-info
+/build
 __pycache__/
 # The corpus key and pub's store: never committed.
 /corpus/.publet/
