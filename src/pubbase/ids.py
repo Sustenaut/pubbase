@@ -1,10 +1,10 @@
-"""An item's ids, worked out from its parts: the hash rules every language's
-item tooling follows, and the public surface of a Python module.
+"""A cublet's ids, worked out from its parts: the hash rules every language's
+cublet tooling follows, and the public surface of a Python module.
 
-pubbase counts its own items with this module, and pubdep counts every other
+pubbase counts its own cublets with this module, and pubdep counts every other
 package's with it, so the two can never disagree on an id.
 
-Item `ids`; its contract is items/ids/SPEC.md.
+Cublet `ids`; its contract is cublets/ids/SPEC.md.
 """
 
 from __future__ import annotations
@@ -16,11 +16,11 @@ from typing import Any
 from pubbase.canonical import canonical
 from pubbase.errors import NotPython
 
-SOURCE = "item-source/2"
-IMPLEMENTATION = "item-implementation/2"
-INTERFACE = "item-interface/2"
-BEHAVIOUR = "item-behaviour/2"
-CONTRACT = "item-contract/2"
+SOURCE = "cublet-source/3"
+IMPLEMENTATION = "cublet-implementation/3"
+INTERFACE = "cublet-interface/3"
+BEHAVIOUR = "cublet-behaviour/3"
+CONTRACT = "cublet-contract/3"
 
 
 def digest(tag: str, parts: list[bytes]) -> str:
@@ -45,23 +45,23 @@ def files_id(tag: str, files: dict[str, bytes]) -> str | None:
 
 
 def source_id(files: dict[str, bytes]) -> str | None:
-    """The item's own code: its source files, and nothing it uses."""
+    """The cublet's own code: its source files, and nothing it uses."""
     return files_id(SOURCE, files)
 
 
 def behaviour_id(tests: dict[str, bytes]) -> str | None:
-    """What the item does: its vectors and scenarios."""
+    """What the cublet does: its vectors and scenarios."""
     return files_id(BEHAVIOUR, tests)
 
 
 def contract_id(spec: bytes | None) -> str | None:
-    """What the item promises in words: its SPEC.md. None when it has none."""
+    """What the cublet promises in words: its SPEC.md. None when it has none."""
     return None if spec is None else digest(CONTRACT, [spec])
 
 
 def implementation_id(source: str, uses: dict[str, str], third_party: dict[str, str]) -> str:
-    """The item's code and everything under it: its source id, then each item
-    it uses with that item's implementation id, then each third-party package
+    """The cublet's code and everything under it: its source id, then each cublet
+    it uses with that cublet's implementation id, then each third-party package
     with the version it is locked at, both in name order."""
     parts = [source.encode(), b"uses", str(len(uses)).encode()]
     for name in sorted(uses):

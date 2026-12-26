@@ -1,6 +1,6 @@
 Feature: errors: what pubbase raises, which a tool turns into its own way of stopping
   Each refusal has a code that is the same in every language, and is a
-  ValueError, as the copies' errors were (items/errors/SPEC.md).
+  ValueError, as the copies' errors were (cublets/errors/SPEC.md).
 
   Scenario Outline: Each refusal names its kind
     When I make the refusal "<kind>"

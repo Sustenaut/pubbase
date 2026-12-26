@@ -1,0 +1,110 @@
+{
+  "cublets": {
+    "blocks": {
+      "behaviour": "231900b8de4f176f8ce8a3c5dd1f6d93676348ab069b339563d82e80014d1b99",
+      "contract": "bb168bb8166e8d777029ad2fb677716052bab8b04c635aea2d53c0922c558638",
+      "implementation": "fb4d5f3d213f2ea93c40b1e37e0fae144faf825ae904ee137da163711a396464",
+      "interface": "272a6d1b21d9f9ddcf88c5d0e79bed021a0d775521dd3ad81ae72e64d5480e6c",
+      "source": "f543f89a997bca001f2c6afb9c8405cc6c0eda8d9a6315ab3f1f6dec083448ad",
+      "tests": [
+        "cublets/blocks/vectors.json"
+      ],
+      "third_party": [],
+      "tier": 0,
+      "uses": []
+    },
+    "canonical": {
+      "behaviour": "87c889eb43081c7d8e921a49e54b838778d0ed05a9d8f085a98196d46e3e81c8",
+      "contract": "9f7e703f226c55a0a19d4dd018593829408bdff4b0ff578f46e5dc61c659a688",
+      "implementation": "dbe630e12a06b95a2429e4ae754873d0fa591be855d9b94ddf0b8b6f3d6ba0d8",
+      "interface": "cf15067bb3748a3edd8dddb7371d2d93864de7b011392c61d2f4742415ef3444",
+      "source": "9e87041067ddb6594ec9676218e8c4a783912854df4e58290be79f75c267f7c6",
+      "tests": [
+        "cublets/canonical/vectors.json"
+      ],
+      "third_party": [],
+      "tier": 0,
+      "uses": [
+        "errors"
+      ]
+    },
+    "env": {
+      "behaviour": "0aaac382fa696ef66193b887cce55eee8fc203e1165ae81ad7392ebf2a0edf24",
+      "contract": "11b492b9e38cb16f30b518b682a602e7c3a10915b11d321f94cdee375e44ad9e",
+      "implementation": "fab78867c6c446cb375300063cbaf099dbfb45ff460a570cf78d4a8a9a9702e1",
+      "interface": "f8c7afd8d5ecbeb456dfc528a22135b02bb8ab831394032334f0cac93d73b239",
+      "source": "fe9fb9b0e00d3b13c4f892ae4e2f64f989220f9418f64037a6a66c1f09422717",
+      "tests": [
+        "cublets/env/vectors.json"
+      ],
+      "third_party": [],
+      "tier": 0,
+      "uses": []
+    },
+    "errors": {
+      "behaviour": "9c061aacb65c8bc292ff03612f0acbce23c9878fc0cae267b02a39ff828bfe18",
+      "contract": "6608e72f180d8bf17f37fe1b678d9500949fbc14f0fc99fdad4131d6b28b52b0",
+      "implementation": "5eb4a1977b080b5bbb07afa3e620255bc41cebd3b906404e35b8dcaddec33c83",
+      "interface": "173f40004e6e9ff53ee6ce7f292739280bd762a7f99c0ea9a97bfe3074bc7973",
+      "source": "d939128498c11d65becb3d2bdf396a7720dbfe30ea414524e61a2b0487411e6b",
+      "tests": [
+        "tests/features/errors.feature"
+      ],
+      "third_party": [],
+      "tier": 0,
+      "uses": []
+    },
+    "files": {
+      "behaviour": "ad9a6190e190e81382171e72410285128cc78131839fe3048ef908788f01a941",
+      "contract": "bf35431607de13fbc01135d1e3eef3b5f2058c5de0ee25880ca647322a4e4210",
+      "implementation": "4ac0ddc8de20a36431f93377f97f6883ba677b5018b094c2deb9c9659a6ca73f",
+      "interface": "5800af8aa11fc3a66e0008f405b6afee295d6a0ef830b65f81b190fc74e80638",
+      "source": "d85341fd79de20e598c7302e1e5eb4940e9b795d67eb90a36ad584ee6cdbb21b",
+      "tests": [
+        "tests/features/files.feature"
+      ],
+      "third_party": [],
+      "tier": 0,
+      "uses": [
+        "errors"
+      ]
+    },
+    "ids": {
+      "behaviour": "b11024774825e5c361e7707e5d61f89ef9980b51c8ea61eb46ac75344539e893",
+      "contract": "28a2c3a7dd4d65d792dbff2df4da07d65f5f02e6cbbd3c5b808e7ab608cc928b",
+      "implementation": "395f4c9e9f417272b79acf5f572d1b32272738f6c97b8da0ce3e882cf0f2886d",
+      "interface": "a1e59aef76992f63cb7b16691ab5cfd1cf53d88e86407e46ed5bf96eb88de1ff",
+      "source": "665312c0d1ad8f21e1c93abff3581d5f10d7f50107971467136731fa05c98695",
+      "tests": [
+        "cublets/ids/vectors.json"
+      ],
+      "third_party": [],
+      "tier": 0,
+      "uses": [
+        "canonical",
+        "errors"
+      ]
+    },
+    "paths": {
+      "behaviour": "faf07a80a8b505a0f5b5e6592190c7de0592da68d16d127420ca3c283ae48ed8",
+      "contract": "ff6e35bb32331d22c864c7eae5eb055e36d399256576e6bfc96eff44f0f71439",
+      "implementation": "9800dabc752890f88d748fd11126c33f59bc76deee7f44b295ab1298431c9e79",
+      "interface": "3a4049387229a44922d8c4d09ee0d01630aa630393ee794007fd1a7c2d1c582e",
+      "source": "21502392d4c7d83f243da89efbdb4ccd575b3bd30f79c93bd04aba818b856407",
+      "tests": [
+        "tests/features/paths.feature"
+      ],
+      "third_party": [],
+      "tier": 0,
+      "uses": [
+        "errors"
+      ]
+    }
+  },
+  "format": 3,
+  "package": {
+    "ecosystem": "pypi",
+    "name": "pubbase",
+    "tier0_primitives": []
+  }
+}

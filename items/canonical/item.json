@@ -1,5 +1,0 @@
-{
-  "tier": 0,
-  "uses": ["errors"],
-  "tests": ["items/canonical/vectors.json"]
-}

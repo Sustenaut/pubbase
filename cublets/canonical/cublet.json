@@ -1,0 +1,5 @@
+{
+  "tier": 0,
+  "uses": ["errors"],
+  "tests": ["cublets/canonical/vectors.json"]
+}

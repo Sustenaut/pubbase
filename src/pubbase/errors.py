@@ -1,7 +1,7 @@
 """The errors pubbase raises. A tool catches them and ends in its own way
 (`pubrules: …` and so on): the base never exits, prints or logs.
 
-Item `errors`; its contract is items/errors/SPEC.md.
+Cublet `errors`; its contract is cublets/errors/SPEC.md.
 """
 
 from __future__ import annotations

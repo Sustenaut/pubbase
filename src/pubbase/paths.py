@@ -5,7 +5,7 @@ directory or a temporary directory (the system's, or the Actions runner's
 `RUNNER_TEMP`), so a mistyped or malicious argument cannot reach a file
 elsewhere.
 
-Item `paths`; its contract is items/paths/SPEC.md.
+Cublet `paths`; its contract is cublets/paths/SPEC.md.
 """
 
 from __future__ import annotations

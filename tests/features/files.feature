@@ -1,7 +1,7 @@
 Feature: files: the JSON object a file holds
   json_object(path) reads a UTF-8 file holding one JSON object and returns it;
   a missing file, text that is not JSON, and JSON that is not an object are
-  refused, each with its own code (items/files/SPEC.md).
+  refused, each with its own code (cublets/files/SPEC.md).
 
   Background:
     Given a scratch directory
