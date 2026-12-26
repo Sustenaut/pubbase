@@ -1,6 +1,6 @@
 {
-  "format": 1,
-  "item": "ids",
+  "format": 2,
+  "cublet": "ids",
   "operations": {
     "digest": {
       "parameters": {
@@ -158,7 +158,7 @@
     },
     {
       "id": "ids.implementation-parts",
-      "text": "implementation_id's parts are the source id, `uses`, the count and each used item's name and implementation id in name order."
+      "text": "implementation_id's parts are the source id, `uses`, the count and each used cublet's name and implementation id in name order."
     },
     {
       "id": "ids.third-party",
@@ -170,7 +170,7 @@
     },
     {
       "id": "ids.interface-canonical",
-      "text": "interface_id hashes one part: the surface's text by item canonical."
+      "text": "interface_id hashes one part: the surface's text by cublet canonical."
     },
     {
       "id": "ids.surface-public-names",
@@ -218,15 +218,15 @@
     },
     {
       "id": "ids.source-tag",
-      "text": "source_id is files_id with tag `item-source/2`."
+      "text": "source_id is files_id with tag `cublet-source/3`."
     },
     {
       "id": "ids.behaviour-tag",
-      "text": "behaviour_id is files_id with tag `item-behaviour/2`."
+      "text": "behaviour_id is files_id with tag `cublet-behaviour/3`."
     },
     {
       "id": "ids.contract-tag",
-      "text": "contract_id is digest with tag `item-contract/2` over the SPEC's bytes as one part, or no id (null) without a SPEC."
+      "text": "contract_id is digest with tag `cublet-contract/3` over the SPEC's bytes as one part, or no id (null) without a SPEC."
     }
   ],
   "cases": [
@@ -237,10 +237,10 @@
         "ids.length-prefixed"
       ],
       "input": {
-        "tag": "item-source/2",
+        "tag": "cublet-source/3",
         "parts": []
       },
-      "output": "d132efd88bb431723b4f028ad5b0265785413b8b49b25506ef6f5916baa90201"
+      "output": "bd70ee5525e2cb6624861f0a36bfdfd3a36951dc68a92fcd842c9921abfddda3"
     },
     {
       "name": "one empty part is not the same as no parts",
@@ -249,12 +249,12 @@
         "ids.length-prefixed"
       ],
       "input": {
-        "tag": "item-source/2",
+        "tag": "cublet-source/3",
         "parts": [
           ""
         ]
       },
-      "output": "2feeede55eb1d619da2bed9247ed47a70f7784ae12888fc1096439cef4f8acb9"
+      "output": "d172ead03c5025cf5d18bf8bfd3a17d41421d5527fd338318a89631de6a67fd3"
     },
     {
       "name": "parts keep their boundaries: ab|c",
@@ -263,13 +263,13 @@
         "ids.length-prefixed"
       ],
       "input": {
-        "tag": "item-source/2",
+        "tag": "cublet-source/3",
         "parts": [
           "ab",
           "c"
         ]
       },
-      "output": "4c466aea4884532d85a5a239814f1b8a0d1a36b940e7ae8f60fbd9e5500b1cd5"
+      "output": "4074820ff08bfcc1c44dafaa79d3bcbd06c607400cd088b987ac91e0d7d999df"
     },
     {
       "name": "parts keep their boundaries: a|bc",
@@ -278,13 +278,13 @@
         "ids.length-prefixed"
       ],
       "input": {
-        "tag": "item-source/2",
+        "tag": "cublet-source/3",
         "parts": [
           "a",
           "bc"
         ]
       },
-      "output": "21c307ed406d15ec08a42670fd059dcb9bb5c64051a2ceb9882281734065a61d"
+      "output": "af2eefb5352315417be85dc99d34a703db7e3cbe9909b4c234237c46c270e2e2"
     },
     {
       "name": "text is hashed as UTF-8",
@@ -293,12 +293,12 @@
         "ids.utf-8"
       ],
       "input": {
-        "tag": "item-contract/2",
+        "tag": "cublet-contract/3",
         "parts": [
           "é 日本"
         ]
       },
-      "output": "7f1fd5f545b57f658acf4a70739cd8d481a425337eb8beaa5e6228098c6b28d0"
+      "output": "2ac855e8468740810fc865c16396b65874edfe9911e9e3a587bb787f4c56ecde"
     },
     {
       "name": "files are taken in path order, not as given",
@@ -307,13 +307,13 @@
         "ids.files-in-path-order"
       ],
       "input": {
-        "tag": "item-behaviour/2",
+        "tag": "cublet-behaviour/3",
         "files": {
           "b.json": "2",
           "a.json": "1"
         }
       },
-      "output": "a20505d9fa43d8fa491998550fa2dbfe2ac8e218b4c2ffa845cba14db0ce3416"
+      "output": "7624cf123063c36e0f34ccb567e580bfb8dd90e658c7e548bd0431fd9112761d"
     },
     {
       "name": "the same files given in the other order",
@@ -322,13 +322,13 @@
         "ids.files-in-path-order"
       ],
       "input": {
-        "tag": "item-behaviour/2",
+        "tag": "cublet-behaviour/3",
         "files": {
           "a.json": "1",
           "b.json": "2"
         }
       },
-      "output": "a20505d9fa43d8fa491998550fa2dbfe2ac8e218b4c2ffa845cba14db0ce3416"
+      "output": "7624cf123063c36e0f34ccb567e580bfb8dd90e658c7e548bd0431fd9112761d"
     },
     {
       "name": "no files have no id",
@@ -337,13 +337,13 @@
         "ids.no-files-no-id"
       ],
       "input": {
-        "tag": "item-behaviour/2",
+        "tag": "cublet-behaviour/3",
         "files": {}
       },
       "output": null
     },
     {
-      "name": "an item that uses nothing",
+      "name": "a cublet that uses nothing",
       "operation": "implementation_id",
       "rules": [
         "ids.implementation-parts"
@@ -353,7 +353,7 @@
         "uses": {},
         "third_party": {}
       },
-      "output": "de25bac9812c3c009b573ecf9156f27f15ed9d2b1f079e98fa3bbcfd4f571e45"
+      "output": "5e9efe06919c47a875b51c243eacf75c1f56afaaa2de6677972793e92d65f04c"
     },
     {
       "name": "uses are taken in name order",
@@ -369,7 +369,7 @@
         },
         "third_party": {}
       },
-      "output": "dc780fc73f7493f62d208459c252cbef6a6e80fd5f35f184819b3533243156bb"
+      "output": "fa0622cba807283c9c3fc51e6b4ef4f329fd56a52dc9bdbca68fadd93c0f2b27"
     },
     {
       "name": "a third-party package and its locked version",
@@ -384,7 +384,7 @@
           "sha2": "0.11.0"
         }
       },
-      "output": "edeeecee039d616e05f7c9a44c851da2b766b57bca2af41ac4c69815e0dac479"
+      "output": "253e1936ba41f6ea5b0706562229f1a5f0570e9642afa60abed85e5d950bec77"
     },
     {
       "name": "a third-party version move changes the id",
@@ -399,7 +399,7 @@
           "sha2": "0.11.1"
         }
       },
-      "output": "b18633374c6f070e37af94aa47a98ca8d92c4b7d36b095bc446a9c70504398ec"
+      "output": "f371abfef7012153db47e0fa65bf9bc7de52168742e9faee2dac079262f51917"
     },
     {
       "name": "a name under uses is not the same as under third-party",
@@ -414,7 +414,7 @@
         },
         "third_party": {}
       },
-      "output": "97ddcfcbae133961881f9e87c449fc861d7c4dbd462e341fcd6705f1c60cdebd"
+      "output": "069f1062ec0f7ff8f3e17dd1d79f9e8430bbae4ed69f700d3e24000200cc62c0"
     },
     {
       "name": "an interface id is over the surface's canonical text",
@@ -435,7 +435,7 @@
           }
         }
       },
-      "output": "56d7d021af505ae370f23726cbcb1c18cbb9e1529946b3e4b65d5a5cd9f251d3"
+      "output": "c610d5d6a58ee3ca5664e16fe094e7421e21222945d53bb1fb282a6a246c80c0"
     },
     {
       "name": "names without a leading underscore are public",
@@ -926,7 +926,7 @@
       "error": "not-python"
     },
     {
-      "name": "source files are hashed under item-source/2",
+      "name": "source files are hashed under cublet-source/3",
       "operation": "source_id",
       "rules": [
         "ids.source-tag"
@@ -936,23 +936,23 @@
           "a.py": "x = 1\n"
         }
       },
-      "output": "c55aa6e80298093467c9a95d686250c342874c310dd073b2d0ade8b6239f3008"
+      "output": "b4c496b420842cb009a73943173511a9e7f197ec6e4054e054d7fefb4e83ea6a"
     },
     {
-      "name": "tests are hashed under item-behaviour/2",
+      "name": "tests are hashed under cublet-behaviour/3",
       "operation": "behaviour_id",
       "rules": [
         "ids.behaviour-tag"
       ],
       "input": {
         "tests": {
-          "items/a/vectors.json": "{}\n"
+          "cublets/a/vectors.json": "{}\n"
         }
       },
-      "output": "c9a0621b5d3d0bfd6e41816a4799b8023d9a392e54769e1599fc4a8817bc23a2"
+      "output": "5f7b480c2e27f36ca3ac0ac8f73fd7f974c35067b1a4da01e83a1471d2b72d69"
     },
     {
-      "name": "a SPEC is hashed under item-contract/2",
+      "name": "a SPEC is hashed under cublet-contract/3",
       "operation": "contract_id",
       "rules": [
         "ids.contract-tag"
@@ -960,7 +960,7 @@
       "input": {
         "spec": "# a\n"
       },
-      "output": "8aa3b3a10c03216e1dbe48223831500b00938e61c50431b41d54de3654e8caea"
+      "output": "47b5226bbda67896207df902b68ab664af3c6ffd4df9bebbb4c69979900deb92"
     },
     {
       "name": "no SPEC has no contract id",

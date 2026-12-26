@@ -1,4 +1,4 @@
-"""Steps for items.feature: the repository's items, and a scratch copy of them
+"""Steps for cublets.feature: the repository's cublets, and a scratch copy of them
 to change."""
 
 from __future__ import annotations
@@ -10,18 +10,18 @@ from pathlib import Path
 from pubtest.steps import phrase
 from pytest_bdd import given, scenarios, when
 
-from pubbase import items
+from pubbase import cublets
 
-scenarios("items.feature")
+scenarios("cublets.feature")
 
 ROOT = Path(__file__).resolve().parents[2]
 KINDS = ("source", "implementation", "interface", "behaviour", "contract")
 
 
-@given("a copy of the repository's items")
+@given("a copy of the repository's cublets")
 def copy_items(pubtest_ctx, tmp_path):
     pubtest_ctx.copy = tmp_path / "copy"
-    for part in ("items", "src", "tests/features"):
+    for part in ("cublets", "src", "tests/features"):
         shutil.copytree(ROOT / part, pubtest_ctx.copy / part, ignore=shutil.ignore_patterns("__pycache__"))
 
 
@@ -31,9 +31,9 @@ def change(pubtest_ctx, path):
     target.write_text(target.read_text(encoding="utf-8") + "\n", encoding="utf-8")
 
 
-@given(phrase('the copy\'s item "{name}" uses nothing'))
+@given(phrase('the copy\'s cublet "{name}" uses nothing'))
 def uses_nothing(pubtest_ctx, name):
-    path = pubtest_ctx.copy / "items" / name / "item.json"
+    path = pubtest_ctx.copy / "cublets" / name / "cublet.json"
     path.write_text(json.dumps({**json.loads(path.read_text(encoding="utf-8")), "uses": []}), encoding="utf-8")
 
 
@@ -43,31 +43,31 @@ def gains(pubtest_ctx, path, line):
     target.write_text(target.read_text(encoding="utf-8") + line + "\n", encoding="utf-8")
 
 
-@given(phrase('the copy\'s item "{name}" has "{key}" set to {value}'))
+@given(phrase('the copy\'s cublet "{name}" has "{key}" set to {value}'))
 def set_key(pubtest_ctx, name, key, value):
-    path = pubtest_ctx.copy / "items" / name / "item.json"
-    item = json.loads(path.read_text(encoding="utf-8"))
+    path = pubtest_ctx.copy / "cublets" / name / "cublet.json"
+    cublet = json.loads(path.read_text(encoding="utf-8"))
     if value == "nothing":
-        item.pop(key, None)
+        cublet.pop(key, None)
     else:
-        item[key] = json.loads(value)
-    path.write_text(json.dumps(item), encoding="utf-8")
+        cublet[key] = json.loads(value)
+    path.write_text(json.dumps(cublet), encoding="utf-8")
 
 
-@when("I check the repository's items")
+@when("I check the repository's cublets")
 def check_repository(pubtest_ctx):
-    pubtest_ctx.attempt(lambda: items.problems(ROOT))
+    pubtest_ctx.attempt(lambda: cublets.problems(ROOT))
 
 
-@when("I check the copy's items")
+@when("I check the copy's cublets")
 def check_copy(pubtest_ctx):
-    pubtest_ctx.attempt(lambda: items.problems(pubtest_ctx.copy))
+    pubtest_ctx.attempt(lambda: cublets.problems(pubtest_ctx.copy))
 
 
 @when("I compare the copy's ids with the repository's")
 def compare(pubtest_ctx):
     def changed() -> str:
-        old, new = items.computed(ROOT)["items"], items.computed(pubtest_ctx.copy)["items"]
+        old, new = cublets.computed(ROOT)["cublets"], cublets.computed(pubtest_ctx.copy)["cublets"]
         out = []
         for name in sorted(old):
             moved = [kind for kind in KINDS if old[name][kind] != new[name][kind]]

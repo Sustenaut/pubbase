@@ -21,6 +21,6 @@ file, its own checks, and its own messages.
   naming the kind found.
 - An object with the same key twice keeps the last value. This is 0.x's
   contract, the same as every copy it replaces; refusing it is a candidate for
-  1.0, and would change this item's behaviour id.
+  1.0, and would change this cublet's behaviour id.
 
 The scenarios in tests/features/files.feature pin each of these rules.

@@ -1,6 +1,6 @@
 {
-  "format": 1,
-  "item": "blocks",
+  "format": 2,
+  "cublet": "blocks",
   "operations": {
     "upgrade": {
       "parameters": {

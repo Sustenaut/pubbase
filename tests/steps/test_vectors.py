@@ -1,4 +1,4 @@
-"""Steps for vectors.feature: every item's vectors (format 1, items/VECTORS.md),
+"""Steps for vectors.feature: every cublet's vectors (format 2, cublets/VECTORS.md),
 run by one generic runner and checked for form. A failing case is named in the
 result, with what came and what it pins."""
 
@@ -31,7 +31,7 @@ def _blocks_step(step: dict[str, Any]) -> Callable[[dict[str, Any]], Any]:
     return run
 
 
-# Standard encodings first; an item's own are named ITEM.NAME and described in its SPEC.md.
+# Standard encodings first; a cublet's own are named CUBLET.NAME and described in its SPEC.md.
 ENCODINGS: dict[str, Callable[[Any], Any]] = {
     "utf-8": lambda text: text.encode(),
     "json-text": json.loads,  # Python's reader takes NaN and Infinity as tokens, and big integers whole
@@ -91,28 +91,28 @@ def _text(value: Any) -> str:
     return json.dumps(value, sort_keys=True)
 
 
-def _read(item: str) -> dict[str, Any]:
-    return json.loads((ROOT / "items" / item / "vectors.json").read_text(encoding="utf-8"))
+def _read(cublet: str) -> dict[str, Any]:
+    return json.loads((ROOT / "cublets" / cublet / "vectors.json").read_text(encoding="utf-8"))
 
 
-def form_problems(item: str, vectors: dict[str, Any]) -> list[str]:
-    """What makes an item's vectors file not well formed (items/VECTORS.md, Checks)."""
+def form_problems(cublet: str, vectors: dict[str, Any]) -> list[str]:
+    """What makes a cublet's vectors file not well formed (cublets/VECTORS.md, Checks)."""
     found: list[str] = []
-    if vectors.get("format") != 1 or vectors.get("item") != item:
-        return [f"not format 1 vectors of {item}"]
+    if vectors.get("format") != 2 or vectors.get("cublet") != cublet:
+        return [f"not format 2 vectors of {cublet}"]
     operations, rules, cases = vectors["operations"], vectors["rules"], vectors["cases"]
     rule_ids = [rule["id"] for rule in rules]
     for rule_id in rule_ids:
-        if not rule_id.startswith(f"{item}."):
-            found.append(f"rule {rule_id} does not start with {item}.")
+        if not rule_id.startswith(f"{cublet}."):
+            found.append(f"rule {rule_id} does not start with {cublet}.")
         if rule_ids.count(rule_id) > 1:
             found.append(f"rule {rule_id} is listed twice")
     for name, operation in operations.items():
         for encoding in _encodings({"items": operation.get("result")}) + [
             e for schema in operation["parameters"].values() for e in _encodings(schema)
         ]:
-            if encoding not in ENCODINGS or ("." in encoding and not encoding.startswith(f"{item}.")):
-                found.append(f"operation {name}: encoding {encoding} is not standard or {item}'s own")
+            if encoding not in ENCODINGS or ("." in encoding and not encoding.startswith(f"{cublet}.")):
+                found.append(f"operation {name}: encoding {encoding} is not standard or {cublet}'s own")
     names = [case["name"] for case in cases]
     pinned = set()
     for case in cases:
@@ -144,7 +144,7 @@ def form_problems(item: str, vectors: dict[str, Any]) -> list[str]:
 
 
 def case_failure(module: Any, operations: dict[str, Any], case: dict[str, Any]) -> str | None:
-    """Runs one case through the item's code; None when it holds."""
+    """Runs one case through the cublet's code; None when it holds."""
     operation = operations[case["operation"]]
     given = copy.deepcopy(case["input"])
     arguments = {p: _decode(schema, given[p]) for p, schema in operation["parameters"].items()}
@@ -162,27 +162,27 @@ def case_failure(module: Any, operations: dict[str, Any], case: dict[str, Any]) 
     return None
 
 
-@when(phrase('I run the vectors of "{item}"'))
-def run_vectors(pubtest_ctx, item):
+@when(phrase('I run the vectors of "{cublet}"'))
+def run_vectors(pubtest_ctx, cublet):
     def failures() -> list[str]:
-        vectors = _read(item)
-        module = importlib.import_module(f"pubbase.{item}")
+        vectors = _read(cublet)
+        module = importlib.import_module(f"pubbase.{cublet}")
         return [f for case in vectors["cases"] if (f := case_failure(module, vectors["operations"], case))]
     pubtest_ctx.attempt(failures)
 
 
-@when(phrase('I check the form of the vectors of "{item}"'))
-def check_form(pubtest_ctx, item):
-    pubtest_ctx.attempt(lambda: form_problems(item, _read(item)))
+@when(phrase('I check the form of the vectors of "{cublet}"'))
+def check_form(pubtest_ctx, cublet):
+    pubtest_ctx.attempt(lambda: form_problems(cublet, _read(cublet)))
 
 
-@when(phrase('I check the form of the vectors of "{item}" with {change}'))
-def check_changed_form(pubtest_ctx, item, change):
-    vectors = _read(item)
+@when(phrase('I check the form of the vectors of "{cublet}" with {change}'))
+def check_changed_form(pubtest_ctx, cublet, change):
+    vectors = _read(cublet)
     if change == "a rule no case pins":
-        vectors["rules"].append({"id": f"{item}.unpinned", "text": "Nothing pins this."})
+        vectors["rules"].append({"id": f"{cublet}.unpinned", "text": "Nothing pins this."})
     elif change == "a case pinning an unlisted rule":
-        vectors["cases"][0]["rules"].append(f"{item}.unlisted")
+        vectors["cases"][0]["rules"].append(f"{cublet}.unlisted")
     elif change == "a case of an undeclared operation":
         vectors["cases"][0]["operation"] = "undeclared"
     elif change == "a case missing a parameter":
@@ -197,4 +197,4 @@ def check_changed_form(pubtest_ctx, item, change):
         next(iter(operation["parameters"].values()))["x-encoding"] = "other.thing"
     else:
         raise AssertionError(f"no such change: {change}")
-    pubtest_ctx.attempt(lambda: form_problems(item, vectors))
+    pubtest_ctx.attempt(lambda: form_problems(cublet, vectors))

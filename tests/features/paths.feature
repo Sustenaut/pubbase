@@ -1,7 +1,7 @@
 Feature: paths: a path from outside is kept to the working and temporary directories
   confined(path, what, also) resolves the path, following links, and takes it
   only inside the working directory, the temporary directory, RUNNER_TEMP, or
-  a directory in `also` (items/paths/SPEC.md). Each scenario works in a scratch
+  a directory in `also` (cublets/paths/SPEC.md). Each scenario works in a scratch
   directory holding "work", the working directory, and "tmp", the temporary
   directory, and names paths from "work".
 

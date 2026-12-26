@@ -2,7 +2,7 @@
 
 `confined(path, what, also=())` returns `path` resolved, with symbolic links
 followed and `..` removed, when it lies in one of the allowed directories.
-Otherwise it raises `Outside(path, what, where)` (item `errors`).
+Otherwise it raises `Outside(path, what, where)` (cublet `errors`).
 
 The allowed directories are `bases()` and `also`, each resolved the same way:
 

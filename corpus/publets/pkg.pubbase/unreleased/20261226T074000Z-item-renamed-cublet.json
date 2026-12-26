@@ -1,0 +1,4 @@
+{
+  "category": "changed",
+  "change": "An item is now a cublet (a code publet), everywhere: the record is src/pubbase/cublets.json (format 3, its key `cublets`), `python -m pubbase cublets` replaces `items`, each cublet is declared in cublets/NAME/cublet.json, and the module is pubbase.cublets. The hash domain tags are now cublet-source/3, cublet-implementation/3, cublet-interface/3, cublet-behaviour/3 and cublet-contract/3, so every id changes: the tags are the fleet-wide contract every package's ids follow, so each consumer's record moves at its next lock on 0.3.0. Vectors are format 2: the `item` key is now `cublet`. Readers of format 2 records or format 1 vectors must move; pubdep moves with its next release."
+}

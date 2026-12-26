@@ -1,27 +1,27 @@
-Feature: Each item's vectors hold
-  An item whose behaviour is a function of its input pins it down in
-  items/NAME/vectors.json (format 1, items/VECTORS.md): the operations it
+Feature: Each cublet's vectors hold
+  A cublet whose behaviour is a function of its input pins it down in
+  cublets/NAME/vectors.json (format 2, cublets/VECTORS.md): the operations it
   offers, its rules one sentence each, and the cases that pin every rule. One
-  generic runner runs every item's cases. A case that fails is named in the
+  generic runner runs every cublet's cases. A case that fails is named in the
   result, with the rules it pins.
 
-  Scenario Outline: Every case of an item holds
-    When I run the vectors of "<item>"
+  Scenario Outline: Every case of a cublet holds
+    When I run the vectors of "<cublet>"
     Then the result is empty
 
     Examples:
-      | item      |
+      | cublet      |
       | canonical |
       | blocks    |
       | env       |
       | ids       |
 
-  Scenario Outline: Every item's vectors are well formed
-    When I check the form of the vectors of "<item>"
+  Scenario Outline: Every cublet's vectors are well formed
+    When I check the form of the vectors of "<cublet>"
     Then the result is empty
 
     Examples:
-      | item      |
+      | cublet      |
       | canonical |
       | blocks    |
       | env       |

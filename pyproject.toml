@@ -12,7 +12,7 @@ license-files = ["LICENSE"]
 requires-python = ">=3.11"
 authors = [{ name = "David Schryer", email = "schryer@gmail.com" }]
 # The standard library only: pubbase is tier 0, under every pub* package
-# (items.feature's scenarios and README.md say why). Never add one.
+# (cublets.feature's scenarios and README.md say why). Never add one.
 dependencies = []
 
 [project.urls]
@@ -25,7 +25,7 @@ pubbase = "pubbase.__main__:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-pubbase = ["items.json"]
+pubbase = ["cublets.json"]
 
 # `make functional` measures the suite, the `pubbase` processes it starts
 # included, into coverage/coverage.xml for SonarQube Cloud.

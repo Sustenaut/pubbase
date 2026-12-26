@@ -1,6 +1,6 @@
 Feature: blocks: a config file's block upgraded in place of the file
   upgraded(config, name, steps) upgrades one block and leaves every other key
-  as it was (items/blocks/SPEC.md). upgrade itself is pinned by its vectors.
+  as it was (cublets/blocks/SPEC.md). upgrade itself is pinned by its vectors.
 
   Scenario: Only the named block is upgraded
     When I upgrade the "deploy" block of:

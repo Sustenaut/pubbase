@@ -1,6 +1,6 @@
 {
-  "format": 1,
-  "item": "canonical",
+  "format": 2,
+  "cublet": "canonical",
   "operations": {
     "canonical": {
       "parameters": {
@@ -24,7 +24,7 @@
     },
     {
       "id": "canonical.no-whitespace",
-      "text": "No whitespace is written: `,` between items and `:` after keys; true, false and null as they are."
+      "text": "No whitespace is written: `,` between cublets and `:` after keys; true, false and null as they are."
     },
     {
       "id": "canonical.text-as-is",

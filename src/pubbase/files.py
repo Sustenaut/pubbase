@@ -4,7 +4,7 @@ The generic part of each tool's `read_config`: the file is there, it is JSON,
 and it is an object. The tool keeps its own file name, its own checks of what
 the object says, and its own messages.
 
-Item `files`; its contract is items/files/SPEC.md.
+Cublet `files`; its contract is cublets/files/SPEC.md.
 """
 
 from __future__ import annotations

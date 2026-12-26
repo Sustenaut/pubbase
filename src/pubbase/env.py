@@ -1,7 +1,7 @@
 """The environment variable a name is exported under, as `./with-secrets` and the
 tools that read what it exports name them.
 
-Item `env`; its contract is items/env/SPEC.md.
+Cublet `env`; its contract is cublets/env/SPEC.md.
 """
 
 from __future__ import annotations

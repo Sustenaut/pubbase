@@ -1,5 +1,5 @@
 {
   "tier": 0,
   "uses": ["canonical", "errors"],
-  "tests": ["items/ids/vectors.json"]
+  "tests": ["cublets/ids/vectors.json"]
 }

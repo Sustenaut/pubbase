@@ -1,7 +1,7 @@
 """One text for a JSON value, however it was spaced or its keys ordered, so two
 values can be compared, or hashed, as text.
 
-Item `canonical`; its contract is items/canonical/SPEC.md.
+Cublet `canonical`; its contract is cublets/canonical/SPEC.md.
 """
 
 from __future__ import annotations

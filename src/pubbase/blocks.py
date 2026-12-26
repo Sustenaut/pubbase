@@ -6,7 +6,7 @@ one step per old version, each turning a block of that version into the next,
 and `upgrade` chains them, so a block written years ago is read as if written
 today and the reader's code only knows the newest shape.
 
-Item `blocks`; its contract is items/blocks/SPEC.md.
+Cublet `blocks`; its contract is cublets/blocks/SPEC.md.
 """
 
 from __future__ import annotations
