@@ -2,7 +2,7 @@
   "claims": {
     "identity": {
       "class": "archival",
-      "content": "pubbase 0.2.0 is released as v0.2.0 from commit 7001ea5df86d4d3da33aabd606279f700c34ae7f.",
+      "content": "pubbase 0.3.0 is released as v0.3.0 from commit 40dc9e4d447390a11088e6c753f8f58781e2375f.",
       "data": {
         "columns": [
           {
@@ -27,25 +27,25 @@
         "rows": [
           [
             "pubbase",
-            "0.2.0",
+            "0.3.0",
             "",
             "",
-            "v0.2.0",
-            "7001ea5df86d4d3da33aabd606279f700c34ae7f"
+            "v0.3.0",
+            "40dc9e4d447390a11088e6c753f8f58781e2375f"
           ]
         ]
       },
-      "scope": "the published release v0.2.0 of pubbase",
+      "scope": "the published release v0.3.0 of pubbase",
       "sources": [
         {
           "ref": "pubbase",
-          "revision": "7001ea5df86d4d3da33aabd606279f700c34ae7f"
+          "revision": "40dc9e4d447390a11088e6c753f8f58781e2375f"
         }
       ]
     },
     "release": {
       "class": "archival",
-      "content": "pubbase 0.2.0 was released on 2026-12-19 from commit 7001ea5df86d4d3da33aabd606279f700c34ae7f with these changes.",
+      "content": "pubbase 0.3.0 was released on 2026-12-26 from commit 40dc9e4d447390a11088e6c753f8f58781e2375f with these changes.",
       "data": {
         "columns": [
           {
@@ -58,23 +58,93 @@
         "rows": [
           [
             "changed",
-            "items.json moves to format 2, and `python -m pubbase items --json` prints it: each item gains a tier (all tier 0) and source, interface and contract ids beside implementation and behaviour, and behaviour now covers the tests only (a SPEC edit moves the contract id). The record names its package. A new item, `ids`, holds the rules every package's item ids follow (length-prefixed sha256 with neutral tags such as `item-implementation/2`, and a Python module's public surface read from its source); `errors` gains `NotPython`. Every id changes, since the tags do. Vectors files move to format 1 (items/VECTORS.md): operations, rules with ids, and cases naming the rules they pin, run by one generic runner."
+            "An item is now a cublet (a code publet), everywhere: the record is src/pubbase/cublets.json (format 3, its key `cublets`), `python -m pubbase cublets` replaces `items`, each cublet is declared in cublets/NAME/cublet.json, and the module is pubbase.cublets. The hash domain tags are now cublet-source/3, cublet-implementation/3, cublet-interface/3, cublet-behaviour/3 and cublet-contract/3, so every id changes: the tags are the fleet-wide contract every package's ids follow, so each consumer's record moves at its next lock on 0.3.0. Vectors are format 2: the `item` key is now `cublet`. Readers of format 2 records or format 1 vectors must move; pubdep moves with its next release."
           ]
         ]
       },
       "depends": [
         "#identity"
       ],
-      "scope": "the published release v0.2.0 of pubbase",
+      "scope": "the published release v0.3.0 of pubbase",
       "sources": [
         {
           "ref": "pubbase",
-          "revision": "7001ea5df86d4d3da33aabd606279f700c34ae7f"
+          "revision": "40dc9e4d447390a11088e6c753f8f58781e2375f"
+        }
+      ]
+    },
+    "security": {
+      "class": "archival",
+      "content": "pubbase 0.3.0 passed these security checks before release on 2026-12-26.",
+      "data": {
+        "columns": [
+          {
+            "name": "kind"
+          },
+          {
+            "name": "name"
+          },
+          {
+            "name": "command"
+          },
+          {
+            "name": "tool"
+          },
+          {
+            "name": "result"
+          }
+        ],
+        "rows": [
+          [
+            "approval",
+            "approved_by",
+            "",
+            "",
+            "schryer"
+          ],
+          [
+            "approval",
+            "approval",
+            "",
+            "",
+            "https://github.com/Sustenaut/release-controlplane/actions/runs/51916162972"
+          ],
+          [
+            "approval",
+            "approved_plan",
+            "",
+            "",
+            "a6ecc7b1c185f4610ac34271e7b36ce06b588f70fb7b9cd177b6e24eab7dd04d"
+          ],
+          [
+            "approval",
+            "approved_sha",
+            "",
+            "",
+            "40dc9e4d447390a11088e6c753f8f58781e2375f"
+          ],
+          [
+            "approval",
+            "cut_sha",
+            "",
+            "",
+            "40dc9e4d447390a11088e6c753f8f58781e2375f"
+          ]
+        ]
+      },
+      "depends": [
+        "#identity"
+      ],
+      "scope": "the published release v0.3.0 of pubbase",
+      "sources": [
+        {
+          "ref": "pubbase",
+          "revision": "40dc9e4d447390a11088e6c753f8f58781e2375f"
         }
       ]
     }
   },
-  "created": "2026-12-19T00:00:00Z",
+  "created": "2026-12-26T00:00:00Z",
   "sections": [
     {
       "heading": "Identity",
@@ -89,6 +159,14 @@
       "items": [
         {
           "ref": "#release"
+        }
+      ]
+    },
+    {
+      "heading": "Security",
+      "items": [
+        {
+          "ref": "#security"
         }
       ]
     }
