@@ -40,6 +40,12 @@ Feature: Cublet ids
     When I check the copy's cublets
     Then the result includes "cublet env has no tier: give cublets/env/cublet.json a \"tier\" from 0 to 4"
 
+  Scenario: A tier of true is no tier
+    Given a copy of the repository's cublets
+    And the copy's cublet "env" has "tier" set to true
+    When I check the copy's cublets
+    Then the result includes "cublet env has no tier: give cublets/env/cublet.json a \"tier\" from 0 to 4"
+
   Scenario: A cublet that uses one of a higher tier is named
     Given a copy of the repository's cublets
     And the copy's cublet "errors" has "tier" set to 1
@@ -51,6 +57,13 @@ Feature: Cublet ids
     And "src/pubbase/env.py" gains the line "import yaml" in the copy
     When I check the copy's cublets
     Then the result includes "cublet env imports yaml, which is not in the standard library"
+
+  Scenario: Cublets that use each other are refused
+    Given a copy of the repository's cublets
+    And "src/pubbase/errors.py" gains the line "from pubbase.canonical import encode" in the copy
+    And the copy's cublet "errors" has "uses" set to ["canonical"]
+    When I check the copy's cublets
+    Then it is refused, saying "cublets use each other in a cycle: canonical -> errors -> canonical"
 
   Scenario: A copy with a changed module is out of date
     Given a copy of the repository's cublets

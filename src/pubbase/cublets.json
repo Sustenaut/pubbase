@@ -1,7 +1,7 @@
 {
   "cublets": {
     "blocks": {
-      "behaviour": "231900b8de4f176f8ce8a3c5dd1f6d93676348ab069b339563d82e80014d1b99",
+      "behaviour": "144d9c9dcb8b65138e5fe4c5caa5ced1103be9e33e7eff4c1c1ec081c4cd7b7d",
       "contract": "bb168bb8166e8d777029ad2fb677716052bab8b04c635aea2d53c0922c558638",
       "implementation": "fb4d5f3d213f2ea93c40b1e37e0fae144faf825ae904ee137da163711a396464",
       "interface": "272a6d1b21d9f9ddcf88c5d0e79bed021a0d775521dd3ad81ae72e64d5480e6c",
@@ -70,7 +70,7 @@
       ]
     },
     "ids": {
-      "behaviour": "b11024774825e5c361e7707e5d61f89ef9980b51c8ea61eb46ac75344539e893",
+      "behaviour": "d2c2a55156a40a3453bb0b443bdc5dc6ec906905bc906f16684fe2b574563d16",
       "contract": "28a2c3a7dd4d65d792dbff2df4da07d65f5f02e6cbbd3c5b808e7ab608cc928b",
       "implementation": "395f4c9e9f417272b79acf5f572d1b32272738f6c97b8da0ce3e882cf0f2886d",
       "interface": "a1e59aef76992f63cb7b16691ab5cfd1cf53d88e86407e46ed5bf96eb88de1ff",

@@ -43,7 +43,7 @@
     },
     {
       "id": "blocks.step-output-object",
-      "text": "A step whose output is not an object ends the chain, with the block as it was before that step."
+      "text": "A step whose output is not an object ends the chain, and that output comes back."
     },
     {
       "id": "blocks.block-unchanged",
