@@ -32,6 +32,16 @@ Feature: blocks: a config file's block upgraded in place of the file
       {"deploy": ["names"]}
       """
 
+  Scenario: A config that is not an object comes back as it is
+    When I upgrade the "deploy" block of:
+      """
+      ["deploy"]
+      """
+    Then the result is:
+      """
+      ["deploy"]
+      """
+
   Scenario: A block naming no version is version 1
     When I read the version of:
       """

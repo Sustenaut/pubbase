@@ -926,6 +926,111 @@
       "error": "not-python"
     },
     {
+      "name": "a class member is public, or dunder at both ends",
+      "operation": "python_surface",
+      "rules": [
+        "ids.surface-classes"
+      ],
+      "input": {
+        "text": "class C:\n    a = 1\n    b__ = 1\n    __len__ = 1\n    _c = 1\n    _dd__ = 1\n    __ddd = 1\n    ____ = 1\n"
+      },
+      "output": {
+        "names": {
+          "C": {
+            "kind": "class",
+            "bases": [],
+            "decorators": [],
+            "members": {
+              "a": {
+                "kind": "value",
+                "annotation": null
+              },
+              "b__": {
+                "kind": "value",
+                "annotation": null
+              },
+              "__len__": {
+                "kind": "value",
+                "annotation": null
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "an annotated __all__ chooses the names",
+      "operation": "python_surface",
+      "rules": [
+        "ids.surface-all"
+      ],
+      "input": {
+        "text": "__all__: tuple[str, ...] = ('_f',)\ndef _f(): ...\ndef g(): ...\n"
+      },
+      "output": {
+        "names": {
+          "_f": {
+            "kind": "function",
+            "async": false,
+            "decorators": [],
+            "parameters": [],
+            "returns": null
+          }
+        }
+      }
+    },
+    {
+      "name": "a module imported whole, under its own name or another",
+      "operation": "python_surface",
+      "rules": [
+        "ids.surface-all"
+      ],
+      "input": {
+        "text": "import os.path\nimport json as j\n__all__ = ['os', 'j']\n"
+      },
+      "output": {
+        "names": {
+          "os": {
+            "kind": "imported",
+            "from": "os.path"
+          },
+          "j": {
+            "kind": "imported",
+            "from": "json"
+          }
+        }
+      }
+    },
+    {
+      "name": "setting or adding to an attribute defines no name",
+      "operation": "python_surface",
+      "rules": [
+        "ids.surface-values"
+      ],
+      "input": {
+        "text": "N = 1\nN += 1\nN.a: int = 1\nN.a += 1\n"
+      },
+      "output": {
+        "names": {
+          "N": {
+            "kind": "value",
+            "annotation": null
+          }
+        }
+      }
+    },
+    {
+      "name": "an __all__ with a name that is not written out",
+      "operation": "python_surface",
+      "rules": [
+        "ids.not-python"
+      ],
+      "input": {
+        "text": "A = 'f'\n__all__ = ['A', A]\n"
+      },
+      "error": "not-python"
+    },
+    {
       "name": "source files are hashed under cublet-source/3",
       "operation": "source_id",
       "rules": [

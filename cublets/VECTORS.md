@@ -52,7 +52,8 @@ decoded into by the standard ones, such as a function.
 
 Each rule has a stable `id`, `CUBLET.NAME`, and one sentence of `text`. SPEC.md
 says the same in prose, with the reasons; the rules are what the cases pin. A
-rule's id never changes meaning: a rule that changes gets a new id.
+rule's id never changes meaning: a rule that changes gets a new id. A sentence
+that contradicts its own cases is corrected under the same id.
 
 ## Cases: evidence
 

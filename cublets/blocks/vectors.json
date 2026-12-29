@@ -43,7 +43,7 @@
     },
     {
       "id": "blocks.step-output-object",
-      "text": "A step whose output is not an object ends the chain, with the block as it was before that step."
+      "text": "A step whose output is not an object ends the chain, and that output comes back."
     },
     {
       "id": "blocks.block-unchanged",
@@ -472,6 +472,87 @@
       },
       "output": {
         "version": 1
+      }
+    },
+    {
+      "name": "a step whose version is text stops the chain",
+      "operation": "upgrade",
+      "rules": [
+        "blocks.steps-must-advance"
+      ],
+      "input": {
+        "block": {
+          "version": 1
+        },
+        "steps": {
+          "1": {
+            "set": {
+              "version": "2"
+            }
+          },
+          "2": {
+            "set": {
+              "never": true
+            }
+          }
+        }
+      },
+      "output": {
+        "version": "2"
+      }
+    },
+    {
+      "name": "a step whose version is null stops the chain",
+      "operation": "upgrade",
+      "rules": [
+        "blocks.steps-must-advance"
+      ],
+      "input": {
+        "block": {
+          "version": 1
+        },
+        "steps": {
+          "1": {
+            "set": {
+              "version": null
+            }
+          },
+          "2": {
+            "set": {
+              "never": true
+            }
+          }
+        }
+      },
+      "output": {
+        "version": null
+      }
+    },
+    {
+      "name": "a step whose version is true stops the chain",
+      "operation": "upgrade",
+      "rules": [
+        "blocks.steps-must-advance"
+      ],
+      "input": {
+        "block": {
+          "version": 1
+        },
+        "steps": {
+          "1": {
+            "set": {
+              "version": true
+            }
+          },
+          "2": {
+            "set": {
+              "never": true
+            }
+          }
+        }
+      },
+      "output": {
+        "version": true
       }
     },
     {
