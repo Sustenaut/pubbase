@@ -1,7 +1,7 @@
 {
   "cublets": {
     "blocks": {
-      "behaviour": "144d9c9dcb8b65138e5fe4c5caa5ced1103be9e33e7eff4c1c1ec081c4cd7b7d",
+      "behaviour": "580e98605b443c0e30cf4469e91b2eb840e3f0030c2704334114aca2aa152664",
       "contract": "bb168bb8166e8d777029ad2fb677716052bab8b04c635aea2d53c0922c558638",
       "implementation": "fb4d5f3d213f2ea93c40b1e37e0fae144faf825ae904ee137da163711a396464",
       "interface": "272a6d1b21d9f9ddcf88c5d0e79bed021a0d775521dd3ad81ae72e64d5480e6c",
