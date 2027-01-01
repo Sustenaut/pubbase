@@ -116,6 +116,7 @@ def _function(node: ast.FunctionDef | ast.AsyncFunctionDef) -> dict[str, Any]:
 
 
 _GIVES = {"default", "default_factory", "factory"}
+_ARGUMENT = {"alias", "init", "kw_only", "validation_alias"}  # what makes a field another argument, or none
 _CLASS_VAR = re.compile(r"""['"]?(\w+\.)*ClassVar\b""")
 
 
@@ -124,12 +125,15 @@ def _required(value: ast.expr) -> bool:
     return isinstance(value, ast.Constant) and value.value is ...
 
 
-def _stands(value: ast.expr | None) -> bool:
-    """Whether what a field is assigned is a default. `...` is none, and a call
-    is one only when it is told to give one: `field()` and `Field(...)` don't."""
-    if isinstance(value, ast.Call):
-        return any(k.arg in _GIVES and not _required(k.value) for k in value.keywords)
-    return value is not None and not _required(value)
+def _stands(value: ast.expr | None) -> bool | None:
+    """Whether what a field is assigned is a default. None for a call that
+    doesn't say: `Box()` is one, `field(repr=False)` is none, and both are calls."""
+    if not isinstance(value, ast.Call):
+        return value is not None and not _required(value)
+    given = [k.value for k in value.keywords if k.arg in _GIVES]
+    if any(not _required(one) for one in given):
+        return True
+    return False if any(map(_required, given + value.args[:1])) else None
 
 
 def _fields(node: ast.ClassDef) -> list[dict[str, Any]]:
@@ -140,8 +144,10 @@ def _fields(node: ast.ClassDef) -> list[dict[str, Any]]:
         if (isinstance(entry, ast.AnnAssign) and isinstance(entry.target, ast.Name)
                 and (node.decorator_list or _public(entry.target.id))
                 and not _CLASS_VAR.match(ast.unparse(entry.annotation))):
+            keywords = entry.value.keywords if isinstance(entry.value, ast.Call) else []
             out[entry.target.id] = {"name": entry.target.id, "annotation": _text(entry.annotation),
-                                    "default": _stands(entry.value)}
+                                    "default": _stands(entry.value),
+                                    "argument": {k.arg: ast.unparse(k.value) for k in keywords if k.arg in _ARGUMENT}}
     return list(out.values())
 
 

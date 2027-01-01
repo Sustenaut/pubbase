@@ -202,7 +202,11 @@
     },
     {
       "id": "ids.surface-field-defaults",
-      "text": "A field records whether it has a default: `...` is none, and a call is one only when given `default`, `default_factory` or `factory`, other than `...`."
+      "text": "A field's default is true, false, or null where a call doesn't say: `...` is none, and a call says so by `default`, `default_factory`, `factory` or a first argument `...`."
+    },
+    {
+      "id": "ids.surface-field-arguments",
+      "text": "A field records the `alias`, `init`, `kw_only` and `validation_alias` its call gives, each as written."
     },
     {
       "id": "ids.surface-values",
@@ -635,7 +639,8 @@
               {
                 "name": "x",
                 "annotation": "int",
-                "default": false
+                "default": false,
+                "argument": {}
               }
             ],
             "members": {
@@ -735,17 +740,20 @@
               {
                 "name": "b",
                 "annotation": "int",
-                "default": false
+                "default": false,
+                "argument": {}
               },
               {
                 "name": "a",
                 "annotation": "str",
-                "default": true
+                "default": true,
+                "argument": {}
               },
               {
                 "name": "_c",
                 "annotation": "int",
-                "default": true
+                "default": true,
+                "argument": {}
               }
             ],
             "members": {
@@ -795,7 +803,8 @@
               {
                 "name": "x",
                 "annotation": "int",
-                "default": false
+                "default": false,
+                "argument": {}
               }
             ],
             "members": {
@@ -829,7 +838,8 @@
               {
                 "name": "x",
                 "annotation": "int",
-                "default": false
+                "default": false,
+                "argument": {}
               }
             ],
             "members": {
@@ -890,12 +900,14 @@
               {
                 "name": "a",
                 "annotation": "int",
-                "default": true
+                "default": true,
+                "argument": {}
               },
               {
                 "name": "b",
                 "annotation": "int",
-                "default": true
+                "default": true,
+                "argument": {}
               }
             ],
             "members": {
@@ -919,7 +931,7 @@
         "ids.surface-field-defaults"
       ],
       "input": {
-        "text": "class B(BaseModel):\n    a: int = None\n    b: int = ...\n    c: int = Field(default=1)\n    d: int = Field(default=...)\n    e: int = Field(...)\n    f: list = field(default_factory=list)\n    g: int = field(repr=False)\n    h: list = attrs.field(factory=list)\n    i: Box = Box()\n    j: int = field(default=zero())\n"
+        "text": "class B(BaseModel):\n    a: int = None\n    b: int = ...\n    c: int = Field(default=1)\n    d: int = Field(default=...)\n    e: int = Field(...)\n    f: list = field(default_factory=list)\n    g: int = field(repr=False)\n    h: list = attrs.field(factory=list)\n    i: Box = Box()\n    j: int = field(default=zero())\n    k: int = Field(..., default_factory=int)\n    l: int = Field(1)\n"
       },
       "output": {
         "names": {
@@ -933,52 +945,74 @@
               {
                 "name": "a",
                 "annotation": "int",
-                "default": true
+                "default": true,
+                "argument": {}
               },
               {
                 "name": "b",
                 "annotation": "int",
-                "default": false
+                "default": false,
+                "argument": {}
               },
               {
                 "name": "c",
                 "annotation": "int",
-                "default": true
+                "default": true,
+                "argument": {}
               },
               {
                 "name": "d",
                 "annotation": "int",
-                "default": false
+                "default": false,
+                "argument": {}
               },
               {
                 "name": "e",
                 "annotation": "int",
-                "default": false
+                "default": false,
+                "argument": {}
               },
               {
                 "name": "f",
                 "annotation": "list",
-                "default": true
+                "default": true,
+                "argument": {}
               },
               {
                 "name": "g",
                 "annotation": "int",
-                "default": false
+                "default": null,
+                "argument": {}
               },
               {
                 "name": "h",
                 "annotation": "list",
-                "default": true
+                "default": true,
+                "argument": {}
               },
               {
                 "name": "i",
                 "annotation": "Box",
-                "default": false
+                "default": null,
+                "argument": {}
               },
               {
                 "name": "j",
                 "annotation": "int",
-                "default": true
+                "default": true,
+                "argument": {}
+              },
+              {
+                "name": "k",
+                "annotation": "int",
+                "default": true,
+                "argument": {}
+              },
+              {
+                "name": "l",
+                "annotation": "int",
+                "default": null,
+                "argument": {}
               }
             ],
             "members": {
@@ -1019,6 +1053,198 @@
                 "annotation": "Box"
               },
               "j": {
+                "kind": "value",
+                "annotation": "int"
+              },
+              "k": {
+                "kind": "value",
+                "annotation": "int"
+              },
+              "l": {
+                "kind": "value",
+                "annotation": "int"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "a call that may be a default, and the field without it",
+      "operation": "python_surface",
+      "rules": [
+        "ids.surface-field-defaults"
+      ],
+      "input": {
+        "text": "@dataclass\nclass A:\n    x: Box = Box()\n@dataclass\nclass B:\n    x: Box\n"
+      },
+      "output": {
+        "names": {
+          "A": {
+            "kind": "class",
+            "bases": [],
+            "decorators": [
+              "dataclass"
+            ],
+            "fields": [
+              {
+                "name": "x",
+                "annotation": "Box",
+                "default": null,
+                "argument": {}
+              }
+            ],
+            "members": {
+              "x": {
+                "kind": "value",
+                "annotation": "Box"
+              }
+            }
+          },
+          "B": {
+            "kind": "class",
+            "bases": [],
+            "decorators": [
+              "dataclass"
+            ],
+            "fields": [
+              {
+                "name": "x",
+                "annotation": "Box",
+                "default": false,
+                "argument": {}
+              }
+            ],
+            "members": {
+              "x": {
+                "kind": "value",
+                "annotation": "Box"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "a first argument, and the one that says there is none",
+      "operation": "python_surface",
+      "rules": [
+        "ids.surface-field-defaults"
+      ],
+      "input": {
+        "text": "class A(BaseModel):\n    x: int = Field(1)\nclass B(BaseModel):\n    x: int = Field(...)\n"
+      },
+      "output": {
+        "names": {
+          "A": {
+            "kind": "class",
+            "bases": [
+              "BaseModel"
+            ],
+            "decorators": [],
+            "fields": [
+              {
+                "name": "x",
+                "annotation": "int",
+                "default": null,
+                "argument": {}
+              }
+            ],
+            "members": {
+              "x": {
+                "kind": "value",
+                "annotation": "int"
+              }
+            }
+          },
+          "B": {
+            "kind": "class",
+            "bases": [
+              "BaseModel"
+            ],
+            "decorators": [],
+            "fields": [
+              {
+                "name": "x",
+                "annotation": "int",
+                "default": false,
+                "argument": {}
+              }
+            ],
+            "members": {
+              "x": {
+                "kind": "value",
+                "annotation": "int"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "what a field's call says of its argument",
+      "operation": "python_surface",
+      "rules": [
+        "ids.surface-field-arguments"
+      ],
+      "input": {
+        "text": "@dataclass\nclass D:\n    a: int = field(default=1)\n    b: int = field(default=1, init=False)\n    c: int = field(kw_only=True, repr=False)\n    d: int = Field(1, alias='e', validation_alias=AliasChoices('f', 'g'))\n"
+      },
+      "output": {
+        "names": {
+          "D": {
+            "kind": "class",
+            "bases": [],
+            "decorators": [
+              "dataclass"
+            ],
+            "fields": [
+              {
+                "name": "a",
+                "annotation": "int",
+                "default": true,
+                "argument": {}
+              },
+              {
+                "name": "b",
+                "annotation": "int",
+                "default": true,
+                "argument": {
+                  "init": "False"
+                }
+              },
+              {
+                "name": "c",
+                "annotation": "int",
+                "default": null,
+                "argument": {
+                  "kw_only": "True"
+                }
+              },
+              {
+                "name": "d",
+                "annotation": "int",
+                "default": null,
+                "argument": {
+                  "alias": "'e'",
+                  "validation_alias": "AliasChoices('f', 'g')"
+                }
+              }
+            ],
+            "members": {
+              "a": {
+                "kind": "value",
+                "annotation": "int"
+              },
+              "b": {
+                "kind": "value",
+                "annotation": "int"
+              },
+              "c": {
+                "kind": "value",
+                "annotation": "int"
+              },
+              "d": {
                 "kind": "value",
                 "annotation": "int"
               }
