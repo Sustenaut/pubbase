@@ -197,6 +197,14 @@
       "text": "A class records bases (metaclass= included), decorators, and members: public, dunder and nested classes."
     },
     {
+      "id": "ids.surface-fields",
+      "text": "A class with a base or a decorator records its fields: each annotated name but a ClassVar, in the order first written, private ones only under a decorator."
+    },
+    {
+      "id": "ids.surface-field-defaults",
+      "text": "A field records whether it has a default: `...` is none, and a call is one only when given `default`, `default_factory` or `factory`, other than `...`."
+    },
+    {
       "id": "ids.surface-values",
       "text": "A value records its annotation, or null."
     },
@@ -623,6 +631,13 @@
               "metaclass=M"
             ],
             "decorators": [],
+            "fields": [
+              {
+                "name": "x",
+                "annotation": "int",
+                "default": false
+              }
+            ],
             "members": {
               "x": {
                 "kind": "value",
@@ -686,12 +701,326 @@
                 "kind": "class",
                 "bases": [],
                 "decorators": [],
+                "fields": [],
                 "members": {
                   "w": {
                     "kind": "value",
                     "annotation": "str"
                   }
                 }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "a dataclass's fields, in order, private ones too",
+      "operation": "python_surface",
+      "rules": [
+        "ids.surface-fields"
+      ],
+      "input": {
+        "text": "@dataclass\nclass D:\n    b: int\n    a: str = ''\n    _c: int = 0\n    K: ClassVar[int] = 1\n    L: 'typing.ClassVar' = 2\n    plain = 3\n"
+      },
+      "output": {
+        "names": {
+          "D": {
+            "kind": "class",
+            "bases": [],
+            "decorators": [
+              "dataclass"
+            ],
+            "fields": [
+              {
+                "name": "b",
+                "annotation": "int",
+                "default": false
+              },
+              {
+                "name": "a",
+                "annotation": "str",
+                "default": true
+              },
+              {
+                "name": "_c",
+                "annotation": "int",
+                "default": true
+              }
+            ],
+            "members": {
+              "b": {
+                "kind": "value",
+                "annotation": "int"
+              },
+              "a": {
+                "kind": "value",
+                "annotation": "str"
+              },
+              "K": {
+                "kind": "value",
+                "annotation": "ClassVar[int]"
+              },
+              "L": {
+                "kind": "value",
+                "annotation": "'typing.ClassVar'"
+              },
+              "plain": {
+                "kind": "value",
+                "annotation": null
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "a class with only a base records no private field",
+      "operation": "python_surface",
+      "rules": [
+        "ids.surface-fields"
+      ],
+      "input": {
+        "text": "class P(NamedTuple):\n    x: int\n    _y: int = 1\n"
+      },
+      "output": {
+        "names": {
+          "P": {
+            "kind": "class",
+            "bases": [
+              "NamedTuple"
+            ],
+            "decorators": [],
+            "fields": [
+              {
+                "name": "x",
+                "annotation": "int",
+                "default": false
+              }
+            ],
+            "members": {
+              "x": {
+                "kind": "value",
+                "annotation": "int"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "a class with a keyword for a base records fields",
+      "operation": "python_surface",
+      "rules": [
+        "ids.surface-fields"
+      ],
+      "input": {
+        "text": "class M(metaclass=Meta):\n    x: int\n"
+      },
+      "output": {
+        "names": {
+          "M": {
+            "kind": "class",
+            "bases": [
+              "metaclass=Meta"
+            ],
+            "decorators": [],
+            "fields": [
+              {
+                "name": "x",
+                "annotation": "int",
+                "default": false
+              }
+            ],
+            "members": {
+              "x": {
+                "kind": "value",
+                "annotation": "int"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "a class with neither a base nor a decorator records no field",
+      "operation": "python_surface",
+      "rules": [
+        "ids.surface-fields"
+      ],
+      "input": {
+        "text": "class C:\n    x: int = 1\n"
+      },
+      "output": {
+        "names": {
+          "C": {
+            "kind": "class",
+            "bases": [],
+            "decorators": [],
+            "fields": [],
+            "members": {
+              "x": {
+                "kind": "value",
+                "annotation": "int"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "a field written again keeps its first place and takes the last default",
+      "operation": "python_surface",
+      "rules": [
+        "ids.surface-fields",
+        "ids.surface-later-wins"
+      ],
+      "input": {
+        "text": "@dataclass\nclass D:\n    a: int\n    b: int = 1\n    if X:\n        a: int = 2\n"
+      },
+      "output": {
+        "names": {
+          "D": {
+            "kind": "class",
+            "bases": [],
+            "decorators": [
+              "dataclass"
+            ],
+            "fields": [
+              {
+                "name": "a",
+                "annotation": "int",
+                "default": true
+              },
+              {
+                "name": "b",
+                "annotation": "int",
+                "default": true
+              }
+            ],
+            "members": {
+              "a": {
+                "kind": "value",
+                "annotation": "int"
+              },
+              "b": {
+                "kind": "value",
+                "annotation": "int"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "which assignments give a field a default",
+      "operation": "python_surface",
+      "rules": [
+        "ids.surface-field-defaults"
+      ],
+      "input": {
+        "text": "class B(BaseModel):\n    a: int = None\n    b: int = ...\n    c: int = Field(default=1)\n    d: int = Field(default=...)\n    e: int = Field(...)\n    f: list = field(default_factory=list)\n    g: int = field(repr=False)\n    h: list = attrs.field(factory=list)\n    i: Box = Box()\n    j: int = field(default=zero())\n"
+      },
+      "output": {
+        "names": {
+          "B": {
+            "kind": "class",
+            "bases": [
+              "BaseModel"
+            ],
+            "decorators": [],
+            "fields": [
+              {
+                "name": "a",
+                "annotation": "int",
+                "default": true
+              },
+              {
+                "name": "b",
+                "annotation": "int",
+                "default": false
+              },
+              {
+                "name": "c",
+                "annotation": "int",
+                "default": true
+              },
+              {
+                "name": "d",
+                "annotation": "int",
+                "default": false
+              },
+              {
+                "name": "e",
+                "annotation": "int",
+                "default": false
+              },
+              {
+                "name": "f",
+                "annotation": "list",
+                "default": true
+              },
+              {
+                "name": "g",
+                "annotation": "int",
+                "default": false
+              },
+              {
+                "name": "h",
+                "annotation": "list",
+                "default": true
+              },
+              {
+                "name": "i",
+                "annotation": "Box",
+                "default": false
+              },
+              {
+                "name": "j",
+                "annotation": "int",
+                "default": true
+              }
+            ],
+            "members": {
+              "a": {
+                "kind": "value",
+                "annotation": "int"
+              },
+              "b": {
+                "kind": "value",
+                "annotation": "int"
+              },
+              "c": {
+                "kind": "value",
+                "annotation": "int"
+              },
+              "d": {
+                "kind": "value",
+                "annotation": "int"
+              },
+              "e": {
+                "kind": "value",
+                "annotation": "int"
+              },
+              "f": {
+                "kind": "value",
+                "annotation": "list"
+              },
+              "g": {
+                "kind": "value",
+                "annotation": "int"
+              },
+              "h": {
+                "kind": "value",
+                "annotation": "list"
+              },
+              "i": {
+                "kind": "value",
+                "annotation": "Box"
+              },
+              "j": {
+                "kind": "value",
+                "annotation": "int"
               }
             }
           }
@@ -861,6 +1190,7 @@
             "kind": "class",
             "bases": [],
             "decorators": [],
+            "fields": [],
             "members": {
               "m": {
                 "kind": "function",
@@ -940,6 +1270,7 @@
             "kind": "class",
             "bases": [],
             "decorators": [],
+            "fields": [],
             "members": {
               "a": {
                 "kind": "value",
