@@ -1,4 +1,0 @@
-{
-  "category": "internal",
-  "change": "Tests for what the suite didn't notice when the code was broken on purpose: cublets that use each other, a tier of true, and more of cublet ids' surface; the rule blocks.step-output-object now says what upgrade returns"
-}

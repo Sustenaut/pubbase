@@ -1,4 +1,0 @@
-{
-  "category": "added",
-  "change": "A Python module's surface (cublet ids) records a class's `fields`: the annotated names that a decorator or a base may make arguments of, in order, each with whether it has a default (or that this can't be told) and what its call says of the argument (`alias`, `init`, `kw_only`). So a dataclass's new field that breaks every call can be told from one that breaks none. The interface id of every cublet whose surface has a class moves once"
-}
