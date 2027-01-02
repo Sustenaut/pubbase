@@ -4,7 +4,7 @@
   "ci": {
     "language": "python",
     "release": {
-      "pubrel": "0.11.4"
+      "pubrel": "0.12.0"
     }
   },
   "protect": {
@@ -29,5 +29,15 @@
   },
   "wheel": {
     "pypi": true
+  },
+  "derived": {
+    "built": true,
+    "files": [
+      {
+        "path": "src/pubbase/cublets.json",
+        "write": ["python", "-m", "pubbase", "cublets", "--write"],
+        "check": ["python", "-m", "pubbase", "cublets", "--check"]
+      }
+    ]
   }
 }
