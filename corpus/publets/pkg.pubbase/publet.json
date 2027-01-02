@@ -2,7 +2,7 @@
   "claims": {
     "identity": {
       "class": "archival",
-      "content": "pubbase 0.3.0 is released as v0.3.0 from commit 40dc9e4d447390a11088e6c753f8f58781e2375f.",
+      "content": "pubbase 0.3.1 is released as v0.3.1 from commit 765a202044916fae5fd1da060edf358b7e444798.",
       "data": {
         "columns": [
           {
@@ -27,25 +27,25 @@
         "rows": [
           [
             "pubbase",
-            "0.3.0",
+            "0.3.1",
             "",
             "",
-            "v0.3.0",
-            "40dc9e4d447390a11088e6c753f8f58781e2375f"
+            "v0.3.1",
+            "765a202044916fae5fd1da060edf358b7e444798"
           ]
         ]
       },
-      "scope": "the published release v0.3.0 of pubbase",
+      "scope": "the published release v0.3.1 of pubbase",
       "sources": [
         {
           "ref": "pubbase",
-          "revision": "40dc9e4d447390a11088e6c753f8f58781e2375f"
+          "revision": "765a202044916fae5fd1da060edf358b7e444798"
         }
       ]
     },
     "release": {
       "class": "archival",
-      "content": "pubbase 0.3.0 was released on 2026-12-26 from commit 40dc9e4d447390a11088e6c753f8f58781e2375f with these changes.",
+      "content": "pubbase 0.3.1 was released on 2027-01-02 from commit 765a202044916fae5fd1da060edf358b7e444798 with these changes.",
       "data": {
         "columns": [
           {
@@ -57,25 +57,29 @@
         ],
         "rows": [
           [
-            "changed",
-            "An item is now a cublet (a code publet), everywhere: the record is src/pubbase/cublets.json (format 3, its key `cublets`), `python -m pubbase cublets` replaces `items`, each cublet is declared in cublets/NAME/cublet.json, and the module is pubbase.cublets. The hash domain tags are now cublet-source/3, cublet-implementation/3, cublet-interface/3, cublet-behaviour/3 and cublet-contract/3, so every id changes: the tags are the fleet-wide contract every package's ids follow, so each consumer's record moves at its next lock on 0.3.0. Vectors are format 2: the `item` key is now `cublet`. Readers of format 2 records or format 1 vectors must move; pubdep moves with its next release."
+            "internal",
+            "Tests for what the suite didn't notice when the code was broken on purpose: cublets that use each other, a tier of true, and more of cublet ids' surface; the rule blocks.step-output-object now says what upgrade returns"
+          ],
+          [
+            "added",
+            "A Python module's surface (cublet ids) records a class's `fields`: the annotated names that a decorator or a base may make arguments of, in order, each with whether it has a default (or that this can't be told) and what its call says of the argument (`alias`, `init`, `kw_only`). So a dataclass's new field that breaks every call can be told from one that breaks none. The interface id of every cublet whose surface has a class moves once"
           ]
         ]
       },
       "depends": [
         "#identity"
       ],
-      "scope": "the published release v0.3.0 of pubbase",
+      "scope": "the published release v0.3.1 of pubbase",
       "sources": [
         {
           "ref": "pubbase",
-          "revision": "40dc9e4d447390a11088e6c753f8f58781e2375f"
+          "revision": "765a202044916fae5fd1da060edf358b7e444798"
         }
       ]
     },
     "security": {
       "class": "archival",
-      "content": "pubbase 0.3.0 passed these security checks before release on 2026-12-26.",
+      "content": "pubbase 0.3.1 passed these security checks before release on 2027-01-02.",
       "data": {
         "columns": [
           {
@@ -107,44 +111,44 @@
             "approval",
             "",
             "",
-            "https://github.com/Sustenaut/release-controlplane/actions/runs/51916162972"
+            "https://github.com/Sustenaut/release-controlplane/actions/runs/53255385816"
           ],
           [
             "approval",
             "approved_plan",
             "",
             "",
-            "a6ecc7b1c185f4610ac34271e7b36ce06b588f70fb7b9cd177b6e24eab7dd04d"
+            "a05e927fc9d6f80f7cc23c2b98d4d05f13bbc757fa02c40d6a5ed5d83ec9c422"
           ],
           [
             "approval",
             "approved_sha",
             "",
             "",
-            "40dc9e4d447390a11088e6c753f8f58781e2375f"
+            "765a202044916fae5fd1da060edf358b7e444798"
           ],
           [
             "approval",
             "cut_sha",
             "",
             "",
-            "40dc9e4d447390a11088e6c753f8f58781e2375f"
+            "765a202044916fae5fd1da060edf358b7e444798"
           ]
         ]
       },
       "depends": [
         "#identity"
       ],
-      "scope": "the published release v0.3.0 of pubbase",
+      "scope": "the published release v0.3.1 of pubbase",
       "sources": [
         {
           "ref": "pubbase",
-          "revision": "40dc9e4d447390a11088e6c753f8f58781e2375f"
+          "revision": "765a202044916fae5fd1da060edf358b7e444798"
         }
       ]
     }
   },
-  "created": "2026-12-26T00:00:00Z",
+  "created": "2027-01-02T00:00:00Z",
   "sections": [
     {
       "heading": "Identity",
