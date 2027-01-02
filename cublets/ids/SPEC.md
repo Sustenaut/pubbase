@@ -45,10 +45,28 @@ returns `{"names": {NAME: ENTRY}}`:
   "returns"}`. Each parameter has `name`, `kind` (`positional-only`,
   `positional`, `variadic-positional`, `keyword-only`, `variadic-keyword`),
   `annotation` and `default` (whether it has one, not what it is).
-- A class: `{"kind": "class", "bases", "decorators", "members"}`. Bases
+- A class: `{"kind": "class", "bases", "decorators", "fields", "members"}`. Bases
   include keywords as `metaclass=M`. Members are defined the same way as a
   module's names, limited to those not starting with `_` and to dunder names
   (`__init__`), nested classes included.
+- A class's `fields` are what a decorator or a base may make arguments of, as
+  `@dataclass`, `NamedTuple` and pydantic's `BaseModel` do. Each annotated name
+  has `name`, `annotation`, `default` and `argument`, in the order the names are
+  first written, which is the order a call gives them in. So a new field without a
+  default, and two fields that trade places, can be told from a harmless one.
+  - A class with neither a base nor a decorator has none (`[]`).
+  - A private name counts only where there is a decorator: `@dataclass` makes
+    an argument of `_x` too. A `ClassVar` never counts.
+  - `default` is `true`, `false`, or `null` where a call doesn't say; never
+    what the default is. Nothing and `...` are `false`; any other value but a
+    call is `true`. A call given `default`, `default_factory` or `factory`,
+    other than `...`, is `true`; one given `...` there or as its first argument
+    is `false`; any other is `null`. `x: Box = Box()` has a default and
+    `x: int = field(repr=False)` has none, and both read as `null`. So whoever
+    compares two surfaces takes `null` for a default that may have come or gone.
+  - `argument` holds what such a call says of the argument itself: `alias`,
+    `init`, `kw_only` and `validation_alias`, each as it is written, where the
+    call gives it. Mostly it is `{}`.
 - A value: `{"kind": "value", "annotation"}`, for a name assigned with or
   without an annotation.
 - An imported name that `__all__` lists: `{"kind": "imported", "from"}`,

@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import ast
 import hashlib
+import re
 from typing import Any
 
 from pubbase.canonical import canonical
@@ -114,11 +115,47 @@ def _function(node: ast.FunctionDef | ast.AsyncFunctionDef) -> dict[str, Any]:
             "parameters": _parameters(node.args), "returns": _text(node.returns)}
 
 
+_GIVES = {"default", "default_factory", "factory"}
+_ARGUMENT = {"alias", "init", "kw_only", "validation_alias"}  # what makes a field another argument, or none
+_CLASS_VAR = re.compile(r"""['"]?(\w+\.)*ClassVar\b""")
+
+
+def _required(value: ast.expr) -> bool:
+    """`...`, which pydantic and stubs write for a field that has no default."""
+    return isinstance(value, ast.Constant) and value.value is ...
+
+
+def _stands(value: ast.expr | None) -> bool | None:
+    """Whether what a field is assigned is a default. None for a call that
+    doesn't say: `Box()` is one, `field(repr=False)` is none, and both are calls."""
+    if not isinstance(value, ast.Call):
+        return value is not None and not _required(value)
+    given = [k.value for k in value.keywords if k.arg in _GIVES]
+    if any(not _required(one) for one in given):
+        return True
+    return False if any(map(_required, given + value.args[:1])) else None
+
+
+def _fields(node: ast.ClassDef) -> list[dict[str, Any]]:
+    """What a base or a decorator may make arguments of: the annotated names, in
+    the order they are first written. A decorator sees the private ones too."""
+    out: dict[str, dict[str, Any]] = {}
+    for entry in _flat(node.body) if node.decorator_list or node.bases or node.keywords else []:
+        if (isinstance(entry, ast.AnnAssign) and isinstance(entry.target, ast.Name)
+                and (node.decorator_list or _public(entry.target.id))
+                and not _CLASS_VAR.match(ast.unparse(entry.annotation))):
+            keywords = entry.value.keywords if isinstance(entry.value, ast.Call) else []
+            out[entry.target.id] = {"name": entry.target.id, "annotation": _text(entry.annotation),
+                                    "default": _stands(entry.value),
+                                    "argument": {k.arg: ast.unparse(k.value) for k in keywords if k.arg in _ARGUMENT}}
+    return list(out.values())
+
+
 def _class(node: ast.ClassDef) -> dict[str, Any]:
     bases = [ast.unparse(b) for b in node.bases] + [f"{k.arg}={ast.unparse(k.value)}" for k in node.keywords]
     members = {name: entry for name, entry in _definitions(node.body).items() if _public(name)}
     return {"kind": "class", "bases": bases, "decorators": [ast.unparse(d) for d in node.decorator_list],
-            "members": members}
+            "fields": _fields(node), "members": members}
 
 
 def _flat(body: list[ast.stmt]) -> list[ast.stmt]:
@@ -206,7 +243,7 @@ def _exported(body: list[ast.stmt]) -> list[str] | None:
 def python_surface(text: str) -> dict[str, Any]:
     """The public surface of a Python module's source text: each public name,
     what kind of thing it is, and its signature. Docstrings, bodies and
-    default values are not part of it."""
+    what a default is are not part of it."""
     try:
         tree = ast.parse(text)
     except SyntaxError as error:
