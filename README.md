@@ -50,7 +50,8 @@ no case pins.
 ## Cublet ids
 
 Each cublet has five ids and a tier, recorded in `src/pubbase/cublets.json`
-(format 3) and shipped in the wheel. Cublet `ids` holds the rules, the same for
+(format 3) and shipped in the wheel. The record is in no commit: `make venv`, CI
+and the wheel's build make it, and each release records its SHA-256. Cublet `ids` holds the rules, the same for
 every package: pubdep counts other packages' cublets with it.
 
 - **source:** its module;
@@ -73,8 +74,7 @@ python -m pubbase cublets --write    # in a checkout: write cublets.json
 python -m pubbase cublets --check    # in a checkout: fail when it is out of date
 ```
 
-The suite runs the check, so a pull request that changes a cublet without
-writing cublets.json fails. It also fails when a cublet's `uses` differ from the
+CI makes the record again and runs the check, which fails when a cublet's `uses` differ from the
 pubbase modules its module imports, when it imports anything outside the
 standard library, or when it uses a cublet of a higher tier.
 
